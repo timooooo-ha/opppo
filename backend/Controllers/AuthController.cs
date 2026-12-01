@@ -1,4 +1,5 @@
 using System.Security.Claims;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using WebApiApp.Exceptions;
 using WebApiApp.Models;
@@ -29,6 +30,7 @@ public class AuthController : ControllerBase {
         return Ok(response);
     }
 
+    [Authorize]
     [HttpPost("change-password")]
     public async Task<IActionResult> ChangePassword(
        [FromBody] ChangePasswordRequestDto request,
