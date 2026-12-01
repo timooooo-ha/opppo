@@ -5,9 +5,8 @@ using WebApiApp.Data.Entities;
 namespace WebApiApp.Models;
 
 public class AddMemberRequestDto {
-    [Required(ErrorMessage = "is required")]
     [MaxLength(150, ErrorMessage = "must be at most 150 characters")]
-    public string FullName { get; set; } = string.Empty;
+    public string? FullName { get; set; } = string.Empty;
 
     [Required(ErrorMessage = "is required")]
     [EmailAddress(ErrorMessage = "invalid email format")]
@@ -25,7 +24,7 @@ public class MemberResponseDto {
     public string FullName { get; set; } = string.Empty;
     public string Email { get; set; } = string.Empty;
     public ProjectRole Role { get; set; }
-    public DateTime AddeddAt { get; set; }
+    public DateTime AddedAt { get; set; }
     public bool MustChangePassword { get; set; }
     public string? TemporaryPassword { get; set; }
 }

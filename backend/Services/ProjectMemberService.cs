@@ -61,9 +61,16 @@ public class ProjectMemberService : IProjectMemberService {
         string? temporaryPassword = null;
 
         if (user is null) {
+            var fullName = request.FullName?.Trim();
+
+            if (string.IsNullOrWhiteSpace(fullName)) {
+                throw new ProjectMemberValidationException(new Dictionary<string, string> {
+                    ["full_name"] = "is required for a new user"
+                });
+            }
 
             var newUserResult = await _userAccountService.CreateUserAsync(
-                request.FullName,
+                fullName,
                 email,
                 cancellationToken
             );
@@ -114,7 +121,7 @@ public class ProjectMemberService : IProjectMemberService {
             FullName = user.FullName,
             Email = user.Email,
             Role = member.Role,
-            AddeddAt = member.AddedAt,
+            AddedAt = member.AddedAt,
             MustChangePassword = user.MustChangePassword,
             TemporaryPassword = temporaryPassword
         };
