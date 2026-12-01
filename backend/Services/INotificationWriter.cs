@@ -4,7 +4,7 @@ using WebApiApp.Data.Entities;
 
 namespace WebApiApp.Services;
 
-public interface INotificationsWriter {
+public interface INotificationWriter {
 
     void Add(
         Guid recipientId,

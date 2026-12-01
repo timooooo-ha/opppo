@@ -24,7 +24,7 @@ public class Program {
         builder.Services.AddScoped<IPasswordHasher<UserEntity>, PasswordHasher<UserEntity>>();
         builder.Services.AddScoped<ProjectAccessService>();
         builder.Services.AddScoped<UserAccountService>();
-        builder.Services.AddScoped<INotificationsWriter, NotificationsWriter>();
+        builder.Services.AddScoped<INotificationWriter, NotificationWriter>();
         builder.Services.AddScoped<IAuthService, AuthService>();
         builder.Services.AddScoped<IProjectService, ProjectService>();
         builder.Services.AddScoped<IProjectMemberService, ProjectMemberService>();

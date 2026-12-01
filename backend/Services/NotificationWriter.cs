@@ -5,10 +5,10 @@ using WebApiApp.Data.Entities;
 
 namespace WebApiApp.Services;
 
-public class NotificationsWriter : INotificationsWriter {
+public class NotificationWriter : INotificationWriter {
     private readonly AppDbContext _context;
 
-    public NotificationsWriter(
+    public NotificationWriter(
         AppDbContext context
     ) {
         _context = context;

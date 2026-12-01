@@ -10,18 +10,18 @@ public class ProjectMemberService : IProjectMemberService {
     private readonly AppDbContext _context;
     private readonly ProjectAccessService _projectAccessService;
     private readonly UserAccountService _userAccountService;
-    private readonly INotificationsWriter _notificationsWriter;
+    private readonly INotificationWriter _notificationWriter;
 
     public ProjectMemberService(
        AppDbContext context,
        ProjectAccessService projectAccessService,
        UserAccountService userAccountService,
-       INotificationsWriter notificationsWriter
+       INotificationWriter notificationWriter
     ) {
         _context = context;
         _projectAccessService = projectAccessService;
         _userAccountService = userAccountService;
-        _notificationsWriter = notificationsWriter;
+        _notificationWriter = notificationWriter;
     }
 
 
@@ -103,7 +103,7 @@ public class ProjectMemberService : IProjectMemberService {
 
         _context.ProjectMembers.Add(member);
 
-        _notificationsWriter.Add(
+        _notificationWriter.Add(
             recipientId: user.Id,
             eventType: EventType.ADDED_TO_PROJECT,
             text: $"Вы добавлены в проект '{project.Name}' с ролью: {GetRoleDisplayName(role)}",
