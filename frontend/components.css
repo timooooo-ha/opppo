@@ -547,3 +547,40 @@ button, input, textarea, select {
 .ticket-overdue {
     color: var(--color-text-error);
 }
+
+.comment {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--spacing-sm);
+}
+
+.comment-body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-2xs);
+    flex: 1;
+}
+
+.comment-head {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-xs);
+    font: var(--font-label);
+}
+
+.comment-time {
+    font: var(--font-label-small);
+    color: var(--color-text-secondary);
+}
+
+.history-item {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    font: var(--font-body-small);
+}
+
+.history-time {
+    color: var(--color-text-secondary);
+}
+
