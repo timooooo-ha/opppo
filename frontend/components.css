@@ -622,3 +622,32 @@ button, input, textarea, select {
     color: var(--color-text-secondary);
 }
 
+.empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--spacing-sm);
+    padding: var(--spacing-xl) var(--spacing-lg);
+    text-align: center;
+}
+
+.empty-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    color: var(--color-icon-default);
+    background-color: var(--color-bg-surface-raised);
+}
+
+.empty-title {
+    font: var(--font-h3);
+}
+
+.empty-text {
+    color: var(--color-text-secondary);
+}
+
+
