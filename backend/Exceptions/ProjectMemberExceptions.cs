@@ -8,3 +8,4 @@ public class ProjectMemberValidationException : Exception {
     }
 }
 
+public class ProjectMemberNotFoundException : Exception;

@@ -28,3 +28,17 @@ public class MemberResponseDto {
     public bool MustChangePassword { get; set; }
     public string? TemporaryPassword { get; set; }
 }
+
+public class MemberListItemResponseDto {
+    public Guid Id { get; set; }
+    public Guid ProjectId { get; set; }
+    public Guid UserId { get; set; }
+    public string FullName { get; set; } = string.Empty;
+    public string Email { get; set; } = string.Empty;
+    public ProjectRole Role { get; set; }
+    public DateTime AddedAt { get; set; }
+}
+
+public class ResetPasswordResponseDto {
+    public string TemporaryPassword { get; set; } = string.Empty;
+}

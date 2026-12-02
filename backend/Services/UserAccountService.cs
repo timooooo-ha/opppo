@@ -56,6 +56,20 @@ public class UserAccountService {
 
     }
 
+    public async Task<string> ResetPasswordAsync(
+        Guid userId,
+        CancellationToken cancellationToken
+    ) {
+        var user = await _context.Users
+            .SingleAsync(user => user.Id == userId, cancellationToken);
+
+        var temporaryPassword = GenerateTemporaryPassword();
+
+        user.PasswordHash = _passwordHasher.HashPassword(user, temporaryPassword);
+        user.MustChangePassword = true;
+        return temporaryPassword;
+    }
+
     private static string GenerateTemporaryPassword() {
 
         const string alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz!@#%^&*-_=+";

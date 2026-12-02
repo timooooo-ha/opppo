@@ -128,7 +128,66 @@ public class ProjectMemberService : IProjectMemberService {
 
     }
 
+    public async Task<List<MemberListItemResponseDto>> GetListAsync(
+        Guid projectId,
+        Guid actorId,
+        CancellationToken cancellationToken
+    ) {
+        await _projectAccessService.EnsureMemberAsync(
+            actorId,
+            projectId,
+            cancellationToken
+        );
 
+        return await _context.ProjectMembers
+            .AsNoTracking()
+            .Where(member => member.ProjectId == projectId)
+            .OrderBy(member => member.User.FullName)
+            .ThenBy(member => member.Id)
+            .Select(member => new MemberListItemResponseDto {
+                Id = member.Id,
+                ProjectId = member.ProjectId,
+                UserId = member.UserId,
+                FullName = member.User.FullName,
+                Email = member.User.Email,
+                Role = member.Role,
+                AddedAt = member.AddedAt
+            })
+            .ToListAsync(cancellationToken);
+    }
+
+    public async Task<ResetPasswordResponseDto> ResetPasswordAsync(
+        Guid projectId,
+        Guid memberId,
+        Guid actorId,
+        CancellationToken cancellationToken
+    ) {
+        await _projectAccessService.EnsureRoleAsync(
+            actorId,
+            projectId,
+            ProjectRole.LEAD,
+            cancellationToken
+        );
+
+        var member = await _context.ProjectMembers
+            .AsNoTracking()
+            .SingleOrDefaultAsync(member => member.Id == memberId && member.ProjectId == projectId);
+
+        if (member is null) {
+            throw new ProjectMemberNotFoundException();
+        }
+
+        var temporaryPassword = await _userAccountService.ResetPasswordAsync(
+            member.UserId,
+            cancellationToken
+        );
+
+        await _context.SaveChangesAsync(cancellationToken);
+
+        return new ResetPasswordResponseDto {
+            TemporaryPassword = temporaryPassword
+        };
+    }
     private static string GetRoleDisplayName(ProjectRole role) {
         return role switch {
             ProjectRole.DEVELOPER => "Разработчик",
