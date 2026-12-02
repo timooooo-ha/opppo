@@ -715,3 +715,38 @@ button, input, textarea, select {
     color: var(--color-text-on-primary);
     background-color: var(--color-bg-selected);
 }
+
+.dialog {
+    width: 480px;
+    padding: var(--spacing-lg);
+    border: 1px solid var(--color-border-strong);
+    border-radius: var(--radius-lg);
+    color: var(--color-text-primary);
+    background-color: var(--color-bg-surface);
+    box-shadow: 0 16px 48px rgba(0,0,0,0.45);
+
+}
+
+.dialog[open] {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-md);
+}
+
+dialog::backdrop {
+    background-color: rgba(0,0,0,0.5);
+}
+
+.dialog-title {
+    font: var(--font-h3);
+}
+
+.dialog-text {
+    color: var(--color-text-secondary);
+}
+
+.dialog-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: var(--spacing-sm);
+}
