@@ -55,4 +55,61 @@ public class ProjectMemberController : ControllerBase {
         }
 
     }
+
+    [HttpGet("{projectId:guid}/members")]
+    public async Task<ActionResult<List<MemberListItemResponseDto>>> GetList(
+        [FromRoute] Guid projectId,
+        CancellationToken cancellationToken
+    ) {
+        if (!Guid.TryParse(User.FindFirstValue("sub"), out var actorId)) {
+            return Unauthorized();
+        }
+
+        try {
+            var response = await _projectMemberService.GetListAsync(
+                projectId,
+                actorId,
+                cancellationToken
+            );
+
+            return Ok(response);
+        }
+        catch (ProjectNotFoundException) {
+            return NotFound();
+        }
+        catch (ProjectAccessDeniedException) {
+            return Forbid();
+        }
+    }
+
+    [HttpPost("{projectId:guid}/members/{memberId:guid}/reset-password")]
+    public async Task<ActionResult<List<MemberListItemResponseDto>>> GetList(
+        [FromRoute] Guid projectId,
+        [FromRoute] Guid memberId,
+        CancellationToken cancellationToken
+    ) {
+        if (!Guid.TryParse(User.FindFirstValue("sub"), out var actorId)) {
+            return Unauthorized();
+        }
+
+        try {
+            var response = await _projectMemberService.ResetPasswordAsync(
+                projectId,
+                memberId,
+                actorId,
+                cancellationToken
+            );
+
+            return Ok(response);
+        }
+        catch (ProjectNotFoundException) {
+            return NotFound();
+        }
+        catch (ProjectMemberNotFoundException) {
+            return NotFound();
+        }
+        catch (ProjectAccessDeniedException) {
+            return Forbid();
+        }
+    }
 }
