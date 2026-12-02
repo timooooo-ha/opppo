@@ -72,7 +72,7 @@ public class UserAccountService {
 
     private static string GenerateTemporaryPassword() {
 
-        const string alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz!@#%^&*-_=+";
+        const string alphabet = "1234567890ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz!@#%^&*-_=+";
 
         return string.Create(16, alphabet, static (chars, buf) => {
             for (var index = 0; index < chars.Length; index++) {
