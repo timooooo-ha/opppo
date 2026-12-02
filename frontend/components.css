@@ -291,7 +291,7 @@ button, input, textarea, select {
 
 .btn-primary {
     color: var(--colot-text-on-primary);
-    background-color: var(--color-bg-button-primary);
+    background-color: var(--color-button-primary);
 
 }
 
@@ -398,4 +398,78 @@ button, input, textarea, select {
 
 .field-error .field-hint {
     color: var(--color-text-error);
+}
+
+.badge {
+    display: inline-flex;
+    padding: var(--spacing-2xs) var(--spacing-xs);
+    border-radius: var(--radius-sm);
+    font: var(--font-label-small);
+    white-space: nowrap;
+}
+
+.badge-new {
+    color: var(--color-status-new-text);
+    background-color: var(--color-status-new-bg);
+}
+
+.badge-assigned {
+    color: var(--color-status-assigned-text);
+    background-color: var(--color-status-assigned-bg);
+}
+
+.badge-inprogress {
+    color: var(--color-status-in-progress);
+    background-color: var(--color-status-inprogress-bg);
+}
+
+.badge-inreview {
+    color: var(--color-status-inreview-text);
+    background-color: var(--color-status-inreview-bg);
+}
+
+.badge-returned {
+    color: var(--color-status-returned-text);
+    background-color: var(--color-status-returned-bg);
+}
+
+.badge-closed {
+    color: var(--color-status-closed-text);
+    background-color: var(--color-status-closed-bg);
+}
+
+.badge-rejected {
+    color: var(--color-status-rejected-text);
+    background-color: var(--color-status-rejected-bg);
+}
+
+.priority {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--spacing-2xs);
+    font: var(--font-label);
+}
+
+.priority::before {
+    content: "";
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background-color: currentColor;
+}
+
+.priority-low {
+    color: var(--color-status-rejected-text);
+}
+
+.priority-medium {
+    color: var(--color-status-new-text);
+}
+
+.priority-high {
+    color: var(--color-status-in-progress);
+}
+
+.priority-critical {
+    color: var(--color-status-returned-text);
 }
