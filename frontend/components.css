@@ -473,3 +473,33 @@ button, input, textarea, select {
 .priority-critical {
     color: var(--color-status-returned-text);
 }
+
+.chip {
+    padding: var(--spacing-2xs) var(--spacing-sm);
+    border: none;
+    border-radius: var(--radius-full);
+    font: var(--font-label);
+    background-color: var(--color-bg-input);
+    cursor: pointer;
+
+}
+
+.chip-selected {
+    outline: 1px solid var(--color-border-focus);
+    outline-offset: -1px;
+    color: var(--color-text-on-primary);
+    background-color: var(--color-bg-selected);
+}
+
+.avatar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    font: var(--font-label-small);
+    color: var(--color-text-on-primary);
+    background-color: var(--color-button-primary);
+}
