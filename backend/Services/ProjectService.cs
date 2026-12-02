@@ -122,6 +122,31 @@ public class ProjectService : IProjectService {
 
     }
 
+    public async Task<List<ModuleResponseDto>> GetModulesAsync(
+        Guid projectId,
+        Guid actorId,
+        CancellationToken cancellationToken
+    ) {
+        await _projectAccessService.EnsureMemberAsync(
+            actorId,
+            projectId,
+            cancellationToken
+        );
+
+        return await _context.Modules
+            .AsNoTracking()
+            .Where(module => module.ProjectId == projectId)
+            .OrderBy(module => module.Name)
+            .ThenBy(module => module.Id)
+            .Select(module => new ModuleResponseDto {
+                Id = module.Id,
+                ProjectId = module.ProjectId,
+                Name = module.Name,
+                Description = module.Description
+            })
+            .ToListAsync(cancellationToken);
+    }
+
     private static ProjectResponseDto MapToResponse(
         ProjectEntity project,
         ProjectRole currentRole

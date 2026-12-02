@@ -20,4 +20,10 @@ public interface IProjectService {
         Guid actorId,
         CancellationToken cancellationToken
     );
+
+    Task<List<ModuleResponseDto>> GetModulesAsync(
+        Guid projectId,
+        Guid actorId,
+        CancellationToken cancellationToken
+    );
 }

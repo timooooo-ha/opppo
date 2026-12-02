@@ -90,4 +90,33 @@ public class ProjectController : ControllerBase {
         }
 
     }
+
+    [HttpGet("{projectId:guid}/modules")]
+    public async Task<ActionResult<ModuleResponseDto>> GetModules(
+        [FromRoute] Guid projectId,
+        [FromBody] AddModuleRequestDto request,
+        CancellationToken cancellationToken
+    ) {
+        if (!Guid.TryParse(User.FindFirstValue("sub"), out var actorId)) {
+            return Unauthorized();
+        }
+
+        try {
+            var response = await _projectService.GetModulesAsync(
+                projectId,
+                actorId,
+                cancellationToken
+            );
+
+            return Ok(response);
+
+        }
+        catch (ProjectNotFoundException) {
+            return NotFound();
+        }
+        catch (ProjectAccessDeniedException) {
+            return Forbid();
+        }
+
+    }
 }
