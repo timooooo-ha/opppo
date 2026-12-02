@@ -83,7 +83,7 @@ public class ProjectMemberController : ControllerBase {
     }
 
     [HttpPost("{projectId:guid}/members/{memberId:guid}/reset-password")]
-    public async Task<ActionResult<List<MemberListItemResponseDto>>> GetList(
+    public async Task<ActionResult<ResetPasswordResponseDto>> ResetPassword(
         [FromRoute] Guid projectId,
         [FromRoute] Guid memberId,
         CancellationToken cancellationToken
