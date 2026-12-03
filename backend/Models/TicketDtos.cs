@@ -25,6 +25,24 @@ public class CreateTicketRequestDto {
     public Priority? Priority { get; set; }
 }
 
+public class UpdateTicketRequestDto {
+    [Required(ErrorMessage = "is required")]
+    [MaxLength(200, ErrorMessage = "must be at most 200 characters")]
+    public string Title { get; set; } = string.Empty;
+
+    [Required(ErrorMessage = "is required")]
+    public string Description { get; set; } = string.Empty;
+
+    [Required(ErrorMessage = "is required")]
+    public string ReproductionSteps { get; set; } = string.Empty;
+
+    public Guid? ModuleId { get; set; }
+
+    public Priority? Priority { get; set; }
+
+    public List<Guid> AttachmentIds { get; set; } = [];
+}
+
 public class TicketFilterRequestDto {
     [Required(ErrorMessage = "is required")]
     [FromQuery(Name = "project_id")]
