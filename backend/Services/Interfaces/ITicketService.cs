@@ -21,4 +21,10 @@ public interface ITicketService {
         CancellationToken cancellationToken
     );
 
+    Task<TicketResponseDto> UpdateAsync(
+        Guid ticketId,
+        UpdateTicketRequestDto request,
+        Guid actorId,
+        CancellationToken cancellationToken
+    );
 }

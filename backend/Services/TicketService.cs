@@ -1,3 +1,4 @@
+using System.Net.Mail;
 using Microsoft.EntityFrameworkCore;
 using WebApiApp.Data;
 using WebApiApp.Data.Entities;
@@ -146,28 +147,172 @@ public class TicketService : ITicketService {
         await _context.SaveChangesAsync(cancellationToken);
         await transaction.CommitAsync(cancellationToken);
 
-        return new TicketResponseDto {
-            Id = ticket.Id,
-            ProjectId = ticket.ProjectId,
-            Number = ticket.Number,
-            AuthorId = ticket.AuthorId,
-            AssigneeId = ticket.AssigneeId,
-            ModuleId = ticket.ModuleId,
-            DuplicateOfId = ticket.DuplicateOfId,
-            Title = ticket.Title,
-            Description = ticket.Description,
-            ReproductionSteps = ticket.ReproductionSteps,
-            Priority = ticket.Priority,
-            Status = ticket.Status,
-            Deadline = ticket.Deadline,
-            PlanJustification = ticket.PlanJustification,
-            FixedInVersion = ticket.FixedInVersion,
-            FixLink = ticket.FixLink,
-            RejectReason = ticket.RejectReason,
-            CreatedAt = ticket.CreatedAt,
-            UpdatedAt = ticket.UpdatedAt
-        };
+        return MapToResponse(ticket);
 
+    }
+
+    public async Task<TicketResponseDto> UpdateAsync(
+        Guid ticketId,
+        UpdateTicketRequestDto request,
+        Guid actorId,
+        CancellationToken cancellationToken
+    ) {
+        var ticket = await _context.Tickets
+            .Include(ticket => ticket.Attachments)
+            .SingleOrDefaultAsync(
+                ticket => ticket.Id == ticketId,
+                cancellationToken);
+
+        if (ticket is null) {
+            throw new TicketNotFoundException();
+        }
+
+        await _projectAccessService.EnsureRoleAsync(
+            actorId,
+            ticket.ProjectId,
+            ProjectRole.TESTER,
+            cancellationToken
+        );
+
+        if (ticket.AuthorId != actorId) {
+            throw new ProjectAccessDeniedException();
+        }
+
+        if (ticket.Status != TicketStatus.NEW) {
+            throw new TicketConflictException(new Dictionary<string, string> {
+                ["status"] = "ticket can be updated only in NEW status"
+            });
+        }
+
+        var title = NormalizeRequired(request.Title, "title");
+        var description = NormalizeRequired(request.Description, "description");
+        var reproductionSteps = NormalizeRequired(request.ReproductionSteps, "reproduction_steps");
+
+        var priority = request.Priority
+            ?? throw new TicketValidationException(new Dictionary<string, string> {
+                ["priority"] = "is required"
+            });
+
+        if (request.ModuleId.HasValue) {
+            var moduleExists = await _context.Modules
+                .AsNoTracking()
+                .AnyAsync(
+                    module => module.Id == request.ModuleId.Value && module.ProjectId == ticket.ProjectId,
+                    cancellationToken
+                );
+
+            if (!moduleExists) {
+                throw new TicketValidationException(new Dictionary<string, string> {
+                    ["module_id"] = "module does not exists or belong to the project"
+                });
+            }
+        }
+
+        var attachmentIds = request.AttachmentIds
+            .Distinct()
+            .ToList();
+
+        if (attachmentIds.Count > 10) {
+            throw new TicketValidationException(new Dictionary<string, string> {
+                ["attachment_ids"] = "must contain at most 10 items"
+            });
+        }
+
+        var now = DateTime.UtcNow;
+
+        var existingAttachments = ticket.Attachments.ToList();
+        var existingAttachmentIds = existingAttachments.
+            Select(attachment => attachment.Id)
+            .ToHashSet();
+
+        var newAttachmentIds = attachmentIds
+            .Where(id => !existingAttachmentIds.Contains(id))
+            .ToList();
+
+        var newAttachments = await _context.Attachments
+            .Where(attachment => newAttachmentIds.Contains(attachment.Id))
+            .ToListAsync();
+
+        var newAttachmentsAreInvalid = newAttachments.Count != newAttachmentIds.Count ||
+            newAttachments.Any(attachment =>
+                attachment.TicketId.HasValue ||
+                attachment.UploadedById != actorId ||
+                (attachment.ExpiresAt.HasValue && attachment.ExpiresAt.Value <= now)
+            );
+
+        if (newAttachmentsAreInvalid) {
+            throw new TicketValidationException(new Dictionary<string, string> {
+                ["attachment_ids"] = "new attachments must be owned by the current user, temporary and not expired"
+            });
+        }
+
+        await using var transaction = await _context.Database.BeginTransactionAsync(cancellationToken);
+
+        var hasChanges = false;
+
+        void AddHistory(string field, string? oldValue, string? newValue) {
+            if (oldValue == newValue) {
+                return;
+            }
+
+            hasChanges = true;
+
+            _context.HistoryEntries.Add(new HistoryEntryEntity {
+                Ticket = ticket,
+                ChangedById = actorId,
+                Field = field,
+                OldValue = oldValue,
+                NewValue = newValue,
+                ChangedAt = now
+            });
+
+        }
+
+        AddHistory("title", ticket.Title, title);
+        AddHistory("description", ticket.Description, description);
+        AddHistory("reproduction_steps", ticket.ReproductionSteps, reproductionSteps);
+        AddHistory("module_id", ticket.ModuleId?.ToString(), request.ModuleId?.ToString());
+        AddHistory("priority", ticket.Priority.ToString(), priority.ToString());
+
+        var oldAttachmentList = string.Join(
+            ",",
+            existingAttachmentIds.OrderBy(id => id)
+        );
+
+        var newAttachmentList = string.Join(
+            ",",
+            attachmentIds.OrderBy(id => id)
+        );
+
+        AddHistory("attachments", oldAttachmentList, newAttachmentList);
+
+        ticket.Title = title;
+        ticket.Description = description;
+        ticket.ReproductionSteps = reproductionSteps;
+        ticket.ModuleId = request.ModuleId;
+        ticket.Priority = priority;
+
+        foreach (var attachment in existingAttachments) {
+            if (!attachmentIds.Contains(attachment.Id)) {
+                attachment.TicketId = null;
+                attachment.ExpiresAt = now.AddHours(24);
+            }
+        }
+
+        foreach (var attachment in newAttachments) {
+            attachment.TicketId = ticket.Id;
+            attachment.ExpiresAt = null;
+        }
+
+        if (hasChanges) {
+            ticket.UpdatedAt = now;
+        }
+
+        await _context.SaveChangesAsync(cancellationToken);
+        await transaction.CommitAsync(cancellationToken);
+
+
+        return MapToResponse(ticket);
     }
 
     public async Task<TicketListResponseDto> GetListAsync(
@@ -357,6 +502,7 @@ public class TicketService : ITicketService {
                 .ToList()
         };
     }
+
     private static string NormalizeRequired(string? value, string fieldName) {
         if (string.IsNullOrWhiteSpace(value)) {
             throw new TicketValidationException(new Dictionary<string, string> {
@@ -365,5 +511,29 @@ public class TicketService : ITicketService {
         }
 
         return value.Trim();
+    }
+
+    private static TicketResponseDto MapToResponse(TicketEntity ticket) {
+        return new TicketResponseDto {
+            Id = ticket.Id,
+            ProjectId = ticket.ProjectId,
+            Number = ticket.Number,
+            AuthorId = ticket.AuthorId,
+            AssigneeId = ticket.AssigneeId,
+            ModuleId = ticket.ModuleId,
+            DuplicateOfId = ticket.DuplicateOfId,
+            Title = ticket.Title,
+            Description = ticket.Description,
+            ReproductionSteps = ticket.ReproductionSteps,
+            Priority = ticket.Priority,
+            Status = ticket.Status,
+            Deadline = ticket.Deadline,
+            PlanJustification = ticket.PlanJustification,
+            FixedInVersion = ticket.FixedInVersion,
+            FixLink = ticket.FixLink,
+            RejectReason = ticket.RejectReason,
+            CreatedAt = ticket.CreatedAt,
+            UpdatedAt = ticket.UpdatedAt
+        };
     }
 }
