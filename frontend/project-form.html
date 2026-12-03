@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Э14</title>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@200..800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="tokens.css">
+    <link rel="stylesheet" href="project.css">
+    <link rel="stylesheet" href="components.css">
+</head>
+<body>
+    <header class="topbar">
+        <a сlass="logo" href="">
+            <span class="logo-mark"><span class="icon icon-alert"></span></span>
+            Трекер багов
+        </a>
+        <button class="project-switch">
+            <span class="project-switch-label">ПО:</span>Портал
+            <span class="icon icon-chevrondown"></span>
+        </button>
+        <a class="bell" href="">
+            <span class="icon icon-bell"></span>
+            <span class="bell-count">3</span>
+        </a>
+        <div class="user">
+            <span class="avatar">АИ</span>
+            <div>
+                <p class="user-name">Алексей Иванов</p>
+                <p class="user-role">Тимлид</p>
+            </div>
+        </div>
+        <button class="btn btn-secondary">
+            Выйти
+        </button>
+    </header>
+    <nav class="navbar">
+        <span>Тимлид</span>
+        <span class="navbar-divider"></span>
+        <a class="navbar-link">Список багов</a>
+        <a class="navbar-link navbar-link-active">По и модуль</a>
+        <a class="navbar-link">Уведомление</a>
+        <a class="navbar-aside">Сменить пароль</a>
+    </nav>
+    <main class="page">
+        <a class="btn btn-secondary back-link" href="projects.html">
+            <span class="icon icon-arrow-left"></span>
+                Назад к списку ПО
+        </a>
+        <p class="breadcrumbs">ПО и модули / Новое ПО</p>
+        <h1>Регистрация ПО</h1>
+        <div class="columns">
+            <div>
+                <form class="panel">
+                    <h2 class="">Новое ПО</h2>
+                    <div class="field">
+                        <label class="field-label" for="name">Название *</label>
+                        <input class="field-input" type="text" id="name">
+                        <p class="field-hint" id="name-hint">Уникально в системе, до 100 символов</p>
+                    </div>
+                    <div class="field">
+                        <label class="field-label" for="description">Описание (необязательно)</label>
+                        <textarea class="field-input" id="description"></textarea>
+                    </div>
+                    <div class="field">
+                        <label class="field-label">Текущая версия *</label>
+                        <input class="field-input">
+                    </div>
+                    <div class="field">
+                        <label class="field-label" for="version">Ссылка на репозиторий *</label>
+                        <input class="field-input" type="url" id="repo" placeholder="https://gitlab.com/team/portal">
+                        <p class="field-hint" id="repo-hint">По ней проверяются ссылки и коммиты и MR</p>
+                    </div>
+                    <div class="project-plate">
+                        <p>Ваша роль после сохранения</p>
+                        <p class="project-plate-value">Тимлид этого ПО</p>
+                    </div>
+                    <button id="save-btn" class="btn btn-primary">Сохранить</button>
+                    <button id="cancel-btn" class="btn btn-secondary">Отмена</button>
+                </form>
+            </div>
+            <aside class="columns-side">
+                <div class="panel project-info">
+                    <h2 class="panel-title">ПО</h2>
+                    <p>
+                        <span class="info-label">Регстрация ПО:</span>
+                        <span>доступна любому пользователю</span>
+                    </p>
+                    <p>
+                        <span class="info-label">Участники:</span>
+                        <span>добавляются после сохранения</span>
+                    </p>
+                </div>
+            </aside>
+        </div>
+    </main>
+    <script src="api.js"></script>
+    <script src="project-form.js"></script>
+</body>
+</html>

@@ -1,3 +1,52 @@
-body {
-    font-family: "Manrope";
+.project-toolbar {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-md)
+}
+
+.projects-count {
+    flex: 1;
+    color: var(--color-text-secondary);
+}
+
+.project-message {
+    margin-top: var(--spacing-lg);
+    color: var(--color-text-error);
+}
+
+.project-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    margin-top: var(--spacing-lg);
+    gap: var(--spacing-lg);
+}
+
+.project-card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-lg);
+}
+
+.project-card-head {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-sm);
+}
+
+.project-card-name {
+    flex: 1;
+}
+
+.poject-card-role {
+    cursor: default;
+}
+
+.project-card-repo {
+    font: var(--font-body-small);
+    color: var(--color-text-secondary);
+}
+
+.info-label {
+    flex-shrink: 0;
+    color: var(--color-text-secondary);
 }
