@@ -25,6 +25,26 @@ public class CreateTicketRequestDto {
     public Priority? Priority { get; set; }
 }
 
+public class UpdateTicketRequestDto {
+    [Required(ErrorMessage = "is required")]
+    [MaxLength(200, ErrorMessage = "must be at most 200 characters")]
+    public string Title { get; set; } = string.Empty;
+
+    [Required(ErrorMessage = "is required")]
+    public string Description { get; set; } = string.Empty;
+
+    [Required(ErrorMessage = "is required")]
+    public string ReproductionSteps { get; set; } = string.Empty;
+
+    public Guid? ModuleId { get; set; }
+
+    [Required(ErrorMessage = "is required")]
+    public Priority? Priority { get; set; }
+
+    [Required(ErrorMessage = "is required")]
+    public List<Guid> AttachmentIds { get; set; } = [];
+}
+
 public class TicketFilterRequestDto {
     [Required(ErrorMessage = "is required")]
     [FromQuery(Name = "project_id")]
@@ -116,7 +136,7 @@ public class AttachmentResponseDto {
     public Guid Id { get; set; }
     public Guid? TicketId { get; set; }
     public Guid UploadedById { get; set; }
-    public string FielName { get; set; } = string.Empty;
+    public string FileName { get; set; } = string.Empty;
     public string MimeType { get; set; } = string.Empty;
     public long SizeBytes { get; set; }
     public DateTime UploadedAt { get; set; }

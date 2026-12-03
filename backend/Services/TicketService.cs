@@ -257,7 +257,7 @@ public class TicketService : ITicketService {
         return new TicketListResponseDto {
             TotalCount = totalCount,
             Page = filter.Page,
-            PageSize = items.Count,
+            PageSize = filter.PageSize,
             Items = items
         };
     }
@@ -269,10 +269,18 @@ public class TicketService : ITicketService {
     ) {
         var ticket = await _context.Tickets
             .AsNoTracking()
+            .Include(ticket => ticket.Author)
+            .Include(ticket => ticket.Assignee)
+            .Include(ticket => ticket.Module)
+            .Include(ticket => ticket.Attachments)
+            .Include(ticket => ticket.Comments)
+                .ThenInclude(comment => comment.Author)
+            .Include(ticket => ticket.History)
+                .ThenInclude(entry => entry.ChangedBy)
+            .AsSplitQuery()
             .SingleOrDefaultAsync(
                 ticket => ticket.Id == ticketId,
-                cancellationToken
-            );
+                cancellationToken);
 
         if (ticket is null) {
             throw new TicketNotFoundException();
@@ -314,7 +322,7 @@ public class TicketService : ITicketService {
                     Id = attachment.Id,
                     TicketId = attachment.TicketId,
                     UploadedById = attachment.UploadedById,
-                    FielName = attachment.FileName,
+                    FileName = attachment.FileName,
                     MimeType = attachment.MimeType,
                     SizeBytes = attachment.SizeBytes,
                     UploadedAt = attachment.UploadedAt,
