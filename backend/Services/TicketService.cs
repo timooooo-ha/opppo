@@ -257,7 +257,7 @@ public class TicketService : ITicketService {
         return new TicketListResponseDto {
             TotalCount = totalCount,
             Page = filter.Page,
-            PageSize = items.Count,
+            PageSize = filter.PageSize,
             Items = items
         };
     }
