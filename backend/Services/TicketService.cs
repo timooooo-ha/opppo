@@ -269,10 +269,18 @@ public class TicketService : ITicketService {
     ) {
         var ticket = await _context.Tickets
             .AsNoTracking()
+            .Include(ticket => ticket.Author)
+            .Include(ticket => ticket.Assignee)
+            .Include(ticket => ticket.Module)
+            .Include(ticket => ticket.Attachments)
+            .Include(ticket => ticket.Comments)
+                .ThenInclude(comment => comment.Author)
+            .Include(ticket => ticket.History)
+                .ThenInclude(entry => entry.ChangedBy)
+            .AsSplitQuery()
             .SingleOrDefaultAsync(
                 ticket => ticket.Id == ticketId,
-                cancellationToken
-            );
+                cancellationToken);
 
         if (ticket is null) {
             throw new TicketNotFoundException();
