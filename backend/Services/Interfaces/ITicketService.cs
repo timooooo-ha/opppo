@@ -8,4 +8,17 @@ public interface ITicketService {
         Guid actorId,
         CancellationToken cancellationToken
     );
+
+    Task<TicketListResponseDto> GetListAsync(
+        TicketFilterRequestDto filter,
+        Guid actorId,
+        CancellationToken cancellationToken
+    );
+
+    Task<TicketDetailsResponseDto> GetDetailsAsync(
+        Guid ticketId,
+        Guid actorId,
+        CancellationToken cancellationToken
+    );
+
 }
