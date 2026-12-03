@@ -75,16 +75,11 @@ public class Program {
 
                     var fieldName = JsonNamingPolicy.SnakeCaseLower.ConvertName(normalizedKey);
 
-                    // var hasBindingErrors = entry.Errors
-                    //     .Any(error => error.Exception is not null);
-
-                    // var errorMessage = hasBindingErrors
-                    //     ? "invalid value"
-                    //     : entry.Errors
-                    //         .Select(error => error.ErrorMessage)
-                    //         .FirstOrDefault(message => !string.IsNullOrWhiteSpace(message))
-                    //         ?? "invalid value";
-                    var errorMessage = "invalid value";
+                    var errorMessage = entry.Errors
+                        .Where(error => error.Exception is null)
+                        .Select(error => error.ErrorMessage)
+                        .FirstOrDefault(message => !string.IsNullOrWhiteSpace(message))
+                        ?? "invalid value";
 
                     errors[fieldName] = errorMessage;
                 }
