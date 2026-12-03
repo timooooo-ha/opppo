@@ -3,7 +3,7 @@ using WebApiApp.Data.Entities;
 
 namespace WebApiApp.Models;
 
-public class CreateTicketDto {
+public class CreateTicketRequestDto {
     [Required(ErrorMessage = "is required")]
     public Guid? ProjectId { get; set; }
 

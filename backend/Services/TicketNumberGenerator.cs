@@ -5,10 +5,10 @@ using WebApiApp.Exceptions;
 
 namespace WebApiApp.Services;
 
-public class TicketNumberService {
+public class TicketNumberGenerator {
     private readonly AppDbContext _context;
 
-    public TicketNumberService(
+    public TicketNumberGenerator(
         AppDbContext context
     ) {
         _context = context;
