@@ -118,7 +118,7 @@ public class TicketResponseDto {
     public string? FixLink { get; set; }
     public RejectReason? RejectReason { get; set; }
     public DateTime CreatedAt { get; set; }
-    public DateTime? UpdatedAt { get; set; }
+    public DateTime UpdatedAt { get; set; }
 }
 
 public class TicketDetailsResponseDto : TicketResponseDto {
