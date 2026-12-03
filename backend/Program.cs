@@ -65,15 +65,26 @@ public class Program {
                 var errors = new Dictionary<string, string>();
 
                 foreach (var (key, entry) in context.ModelState) {
-                    if (entry.Errors.Count == 0) {
+                    if (entry.Errors.Count == 0 || key == "request") {
                         continue;
                     }
 
-                    var fieldName = JsonNamingPolicy.SnakeCaseLower.ConvertName(key);
-                    var errorMessage = entry.Errors
-                        .Select(error => error.ErrorMessage)
-                        .FirstOrDefault(message => !string.IsNullOrWhiteSpace(message))
-                        ?? "invalid value";
+                    var normalizedKey = key.StartsWith("$.")
+                        ? key[2..]
+                        : key;
+
+                    var fieldName = JsonNamingPolicy.SnakeCaseLower.ConvertName(normalizedKey);
+
+                    // var hasBindingErrors = entry.Errors
+                    //     .Any(error => error.Exception is not null);
+
+                    // var errorMessage = hasBindingErrors
+                    //     ? "invalid value"
+                    //     : entry.Errors
+                    //         .Select(error => error.ErrorMessage)
+                    //         .FirstOrDefault(message => !string.IsNullOrWhiteSpace(message))
+                    //         ?? "invalid value";
+                    var errorMessage = "invalid value";
 
                     errors[fieldName] = errorMessage;
                 }
