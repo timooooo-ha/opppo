@@ -92,7 +92,19 @@ public class Program {
             };
         });
 
+        builder.Services.AddCors(options => options.AddDefaultPolicy(policy =>
+            policy.WithOrigins(
+                "http://127.0.0.1:3000",
+                "http://localhost:3000",
+                "http://127.0.0.1:5500",
+                "http://localhost:5500")
+            .AllowAnyHeader()
+            .AllowAnyMethod()
+        ));
+
         var app = builder.Build();
+
+        app.UseCors();
 
         await using (var scope = app.Services.CreateAsyncScope()) {
             var initializer = scope.ServiceProvider.GetRequiredService<DatabaseInitializer>();
