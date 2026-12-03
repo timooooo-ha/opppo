@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using Microsoft.AspNetCore.Mvc;
 using WebApiApp.Data.Entities;
 
 namespace WebApiApp.Models;
@@ -24,6 +25,60 @@ public class CreateTicketRequestDto {
     public Priority? Priority { get; set; }
 }
 
+public class TicketFilterRequestDto {
+    [Required(ErrorMessage = "is required")]
+    [FromQuery(Name = "project_id")]
+    public Guid? ProjectId { get; set; }
+
+    [FromQuery(Name = "status")]
+    public TicketStatus? Status { get; set; }
+
+    [FromQuery(Name = "priority")]
+    public Priority? Priority { get; set; }
+
+    [FromQuery(Name = "assignee_id")]
+    public Guid? AssigneeId { get; set; }
+
+    [FromQuery(Name = "module_id")]
+    public Guid? ModuleId { get; set; }
+
+    [FromQuery(Name = "search")]
+    public string? Search { get; set; }
+
+    [FromQuery(Name = "page")]
+    [Range(1, int.MaxValue, ErrorMessage = "must be at least 1")]
+    public int Page { get; set; } = 1;
+
+    [FromQuery(Name = "page_size")]
+    [Range(1, 100, ErrorMessage = "must be between 1 and 100")]
+    public int PageSize { get; set; } = 20;
+}
+
+public class TicketListItemResponseDto {
+    public Guid Id { get; set; }
+    public Guid ProjectId { get; set; }
+    public int Number { get; set; }
+    public string Title { get; set; } = string.Empty;
+    public TicketStatus Status { get; set; }
+    public Priority Priority { get; set; }
+    public Guid AuthorId { get; set; }
+    public string AuthorFullName { get; set; } = string.Empty;
+    public Guid? AssigneeId { get; set; }
+    public string? AssigneeFullName { get; set; } = string.Empty;
+    public Guid? ModuleId { get; set; }
+    public string? ModuleName { get; set; } = string.Empty;
+    public DateTime? Deadline { get; set; }
+    public DateTime CreatedAt { get; set; }
+    public DateTime? UpdatedAt { get; set; }
+}
+
+public class TicketListResponseDto {
+    public int TotalCount { get; set; }
+    public int Page { get; set; }
+    public int PageSize { get; set; }
+    public List<TicketListItemResponseDto> Items { get; set; } = [];
+}
+
 public class TicketResponseDto {
     public Guid Id { get; set; }
     public Guid ProjectId { get; set; }
@@ -44,4 +99,46 @@ public class TicketResponseDto {
     public RejectReason? RejectReason { get; set; }
     public DateTime CreatedAt { get; set; }
     public DateTime? UpdatedAt { get; set; }
+}
+
+public class TicketDetailsResponseDto : TicketResponseDto {
+    public string AuthorFullName { get; set; } = string.Empty;
+    public string? AssigneeFullName { get; set; } = string.Empty;
+    public string? ModuleName { get; set; } = string.Empty;
+
+    public List<AttachmentResponseDto> Attachments { get; set; } = [];
+    public List<CommentResponseDto> Comments { get; set; } = [];
+    public List<HistoryEntryResponseDto> History { get; set; } = [];
+
+}
+
+public class AttachmentResponseDto {
+    public Guid Id { get; set; }
+    public Guid? TicketId { get; set; }
+    public Guid UploadedById { get; set; }
+    public string FieldName { get; set; } = string.Empty;
+    public string MimeType { get; set; } = string.Empty;
+    public long SizeBytes { get; set; }
+    public DateTime UploadedAt { get; set; }
+    public DateTime? ExpiresAt { get; set; }
+}
+
+public class CommentResponseDto {
+    public Guid Id { get; set; }
+    public Guid TicketId { get; set; }
+    public Guid AuthorId { get; set; }
+    public string AuthorFullName { get; set; } = string.Empty;
+    public string Text { get; set; } = string.Empty;
+    public CommentKind Kind { get; set; }
+    public DateTime CreatedAt { get; set; }
+}
+
+public class HistoryEntryResponseDto {
+    public Guid Id { get; set; }
+    public Guid ChangedById { get; set; }
+    public string ChangedByFullName { get; set; } = string.Empty;
+    public string Field { get; set; } = string.Empty;
+    public string? OldValue { get; set; } = string.Empty;
+    public string? NewValue { get; set; } = string.Empty;
+    public DateTime ChangedAt { get; set; }
 }
