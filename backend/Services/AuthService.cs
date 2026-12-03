@@ -11,7 +11,8 @@ using WebApiApp.Models;
 
 namespace WebApiApp.Services;
 
-public class AuthService : IAuthService {
+public class AuthService : IAuthService
+{
     private readonly AppDbContext _context;
     private readonly IPasswordHasher<UserEntity> _passwordHasher;
     private readonly IConfiguration _configuration;
@@ -20,7 +21,8 @@ public class AuthService : IAuthService {
         AppDbContext context,
         IPasswordHasher<UserEntity> passwordHasher,
         IConfiguration configuration
-    ) {
+    )
+    {
         _context = context;
         _passwordHasher = passwordHasher;
         _configuration = configuration;
@@ -29,12 +31,14 @@ public class AuthService : IAuthService {
     public async Task<LoginResponseDto?> LoginAsync(
         LoginRequestDto request,
         CancellationToken cancellationToken
-    ) {
+    )
+    {
         var email = request.Email.Trim().ToLowerInvariant();
 
         var user = await _context.Users.SingleOrDefaultAsync(user => user.Email == email, cancellationToken);
 
-        if (user is null) {
+        if (user is null)
+        {
             return null;
         }
 
@@ -44,13 +48,16 @@ public class AuthService : IAuthService {
             request.Password
         );
 
-        if (verificationResult == PasswordVerificationResult.Failed) {
+        if (verificationResult == PasswordVerificationResult.Failed)
+        {
             return null;
         }
 
-        return new LoginResponseDto {
+        return new LoginResponseDto
+        {
             Token = CreateToken(user),
-            User = new AuthUserResponseDto {
+            User = new AuthUserResponseDto
+            {
                 Id = user.Id,
                 FullName = user.FullName,
                 Email = user.Email,
@@ -64,24 +71,56 @@ public class AuthService : IAuthService {
         Guid actorId,
         ChangePasswordRequestDto request,
         CancellationToken cancellationToken
-    ) {
+    )
+    {
         var user = await _context.Users.SingleOrDefaultAsync(user => user.Id == actorId, cancellationToken);
 
-        if (user is null) {
+        if (user is null)
+        {
             throw new AuthUserNotFoundException();
         }
 
-        var verificationResult = _passwordHasher.VerifyHashedPassword(
-            user,
-            user.PasswordHash,
-            request.CurrentPassword
-        );
+        if (user.MustChangePassword)
+        {
+            var SameAsTemporary = _passwordHasher.VerifyHashedPassword(
+                user,
+                user.PasswordHash,
+                request.NewPassword
+            );
 
-        if (verificationResult == PasswordVerificationResult.Failed) {
-            throw new AuthValidationException(new Dictionary<string, string> {
-                ["current_password"] = "is incorrect"
-            });
+            if (SameAsTemporary)
+            {
+                throw new AuthValidationException(new Dictionary<string, string>
+                {
+                    ["new_password"] = "must differ from temporary password"
+                });
+            }
         }
+        else
+        {
+            if (string.IsNullOrEmpty(request.CurrentPassword))
+            {
+                throw new AuthValidationException(new Dictionary<string, string>
+                {
+                    ["current_password"] = "is required"
+                });
+            }
+
+            var verificationResult = _passwordHasher.VerifyHashedPassword(
+                user,
+                user.PasswordHash,
+                request.CurrentPassword
+            );
+
+            if (verificationResult == PasswordVerificationResult.Failed)
+            {
+                throw new AuthValidationException(new Dictionary<string, string>
+                {
+                    ["current_password"] = "is incorrect"
+                });
+            }
+        }
+
 
         user.PasswordHash = _passwordHasher.HashPassword(user, request.NewPassword);
         user.MustChangePassword = false;
@@ -91,7 +130,8 @@ public class AuthService : IAuthService {
 
     }
 
-    private string CreateToken(UserEntity user) {
+    private string CreateToken(UserEntity user)
+    {
         var claims = new List<Claim> {
             new(JwtRegisteredClaimNames.Sub, user.Id.ToString())
         };
