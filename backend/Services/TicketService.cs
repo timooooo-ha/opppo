@@ -322,7 +322,7 @@ public class TicketService : ITicketService {
                     Id = attachment.Id,
                     TicketId = attachment.TicketId,
                     UploadedById = attachment.UploadedById,
-                    FielName = attachment.FileName,
+                    FileName = attachment.FileName,
                     MimeType = attachment.MimeType,
                     SizeBytes = attachment.SizeBytes,
                     UploadedAt = attachment.UploadedAt,
