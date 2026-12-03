@@ -7,3 +7,5 @@ public class TicketValidationException : Exception {
         Errors = errors;
     }
 }
+
+public class TicketNotFoundException : Exception;
