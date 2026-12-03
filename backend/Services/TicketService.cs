@@ -222,7 +222,7 @@ public class TicketService : ITicketService {
         var items = await query
             .OrderByDescending(ticket => ticket.UpdatedAt)
             .ThenByDescending(ticket => ticket.Id)
-            .Skip((filter.Page - 1) + filter.PageSize)
+            .Skip((filter.Page - 1) * filter.PageSize)
             .Take(filter.PageSize)
             .Select(ticket => new TicketListItemResponseDto {
                 Id = ticket.Id,
