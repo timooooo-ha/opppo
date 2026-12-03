@@ -79,7 +79,7 @@ public class TicketController : ControllerBase {
             return BadRequest(exception.Errors);
         }
         catch (TicketConflictException exception) {
-            return BadRequest(exception.Errors);
+            return Conflict(exception.Errors);
         }
     }
 
