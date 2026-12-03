@@ -209,11 +209,18 @@ public class TicketService : ITicketService {
         var search = filter.Search?.Trim();
 
         if (!string.IsNullOrEmpty(search)) {
+            var numberText = search.StartsWith("BUG-", StringComparison.OrdinalIgnoreCase)
+                ? search[4..]
+                : search;
+
+            var hasNumber = int.TryParse(numberText, out var number);
+
+
             query = query.Where(ticket =>
                 EF.Functions.ILike(
                     ticket.Title,
                     $"%{search}%"
-                )
+                ) || (hasNumber && ticket.Number == number)
             );
         }
 
