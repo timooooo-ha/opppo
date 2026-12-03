@@ -38,6 +38,7 @@ public class UpdateTicketRequestDto {
 
     public Guid? ModuleId { get; set; }
 
+    [Required(ErrorMessage = "is required")]
     public Priority? Priority { get; set; }
 
     [Required(ErrorMessage = "is required")]
