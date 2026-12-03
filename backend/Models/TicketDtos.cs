@@ -40,6 +40,7 @@ public class UpdateTicketRequestDto {
 
     public Priority? Priority { get; set; }
 
+    [Required(ErrorMessage = "is required")]
     public List<Guid> AttachmentIds { get; set; } = [];
 }
 
