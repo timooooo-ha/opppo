@@ -89,7 +89,7 @@ public class TicketListItemResponseDto {
     public string? ModuleName { get; set; } = string.Empty;
     public DateTime? Deadline { get; set; }
     public DateTime CreatedAt { get; set; }
-    public DateTime? UpdatedAt { get; set; }
+    public DateTime UpdatedAt { get; set; }
 }
 
 public class TicketListResponseDto {
