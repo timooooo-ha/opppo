@@ -27,4 +27,11 @@ public interface ITicketService {
         Guid actorId,
         CancellationToken cancellationToken
     );
+
+    Task<TicketResponseDto> PlanAsync(
+        Guid ticketId,
+        PlanTicketRequestDto request,
+        Guid actorId,
+        CancellationToken cancellationToken
+    );
 }

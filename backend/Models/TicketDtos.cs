@@ -45,6 +45,20 @@ public class UpdateTicketRequestDto {
     public List<Guid> AttachmentIds { get; set; } = [];
 }
 
+public class PlanTicketRequestDto {
+    [Required(ErrorMessage = "is required")]
+    public Guid? AssigneeId { get; set; }
+
+    [Required(ErrorMessage = "is required")]
+    public DateTime? Deadline { get; set; }
+
+    [Required(ErrorMessage = "is required")]
+    public Priority? Priority { get; set; }
+
+    [Required(ErrorMessage = "is required")]
+    public string Justification { get; set; } = string.Empty;
+}
+
 public class TicketFilterRequestDto {
     [Required(ErrorMessage = "is required")]
     [FromQuery(Name = "project_id")]

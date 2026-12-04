@@ -139,7 +139,7 @@ public class TicketService : ITicketService {
         _notificationWriter.Add(
             recipientId: lead.UserId,
             eventType: EventType.TICKET_CREATED,
-            text: $"Создан тикет №{number}: {title}",
+            text: $"Создан тикет BUG-{number}: {title}",
             createdAt: now,
             ticketId: ticket.Id
         );
@@ -250,29 +250,11 @@ public class TicketService : ITicketService {
 
         var hasChanges = false;
 
-        void AddHistory(string field, string? oldValue, string? newValue) {
-            if (oldValue == newValue) {
-                return;
-            }
-
-            hasChanges = true;
-
-            _context.HistoryEntries.Add(new HistoryEntryEntity {
-                Ticket = ticket,
-                ChangedById = actorId,
-                Field = field,
-                OldValue = oldValue,
-                NewValue = newValue,
-                ChangedAt = now
-            });
-
-        }
-
-        AddHistory("title", ticket.Title, title);
-        AddHistory("description", ticket.Description, description);
-        AddHistory("reproduction_steps", ticket.ReproductionSteps, reproductionSteps);
-        AddHistory("module_id", ticket.ModuleId?.ToString(), request.ModuleId?.ToString());
-        AddHistory("priority", ticket.Priority.ToString(), priority.ToString());
+        AddHistory(ticket, actorId, "title", ticket.Title, title, now, ref hasChanges);
+        AddHistory(ticket, actorId, "description", ticket.Description, description, now, ref hasChanges);
+        AddHistory(ticket, actorId, "reproduction_steps", ticket.ReproductionSteps, reproductionSteps, now, ref hasChanges);
+        AddHistory(ticket, actorId, "module_id", ticket.ModuleId?.ToString(), request.ModuleId?.ToString(), now, ref hasChanges);
+        AddHistory(ticket, actorId, "priority", ticket.Priority.ToString(), priority.ToString(), now, ref hasChanges);
 
         var oldAttachmentList = string.Join(
             ",",
@@ -284,7 +266,7 @@ public class TicketService : ITicketService {
             attachmentIds.OrderBy(id => id)
         );
 
-        AddHistory("attachments", oldAttachmentList, newAttachmentList);
+        AddHistory(ticket, actorId, "attachments", oldAttachmentList, newAttachmentList, now, ref hasChanges);
 
         ticket.Title = title;
         ticket.Description = description;
@@ -313,6 +295,176 @@ public class TicketService : ITicketService {
 
 
         return MapToResponse(ticket);
+    }
+
+    public async Task<TicketResponseDto> PlanAsync(
+        Guid ticketId,
+        PlanTicketRequestDto request,
+        Guid actorId,
+        CancellationToken cancellationToken
+    ) {
+        var ticket = await _context.Tickets
+            .SingleOrDefaultAsync(
+                ticket => ticket.Id == ticketId,
+                cancellationToken);
+
+        if (ticket is null) {
+            throw new TicketNotFoundException();
+        }
+
+        await _projectAccessService.EnsureRoleAsync(
+            actorId,
+            ticket.ProjectId,
+            ProjectRole.LEAD,
+            cancellationToken
+        );
+
+        if (ticket.Status is not (TicketStatus.NEW or TicketStatus.ASSIGNED or TicketStatus.RETURNED)) {
+            throw new TicketValidationException(new Dictionary<string, string> {
+                ["status"] = "ticket can be planned only in NEW, ASSIGNED or RETURNED status"
+            });
+        }
+
+        var assigneeId = request.AssigneeId
+            ?? throw new TicketValidationException(new Dictionary<string, string> {
+                ["assignee_id"] = "is required"
+            });
+
+        var deadline = request.Deadline
+            ?? throw new TicketValidationException(new Dictionary<string, string> {
+                ["deadline"] = "is required"
+            });
+
+        var priority = request.Priority
+            ?? throw new TicketValidationException(new Dictionary<string, string> {
+                ["priority"] = "is required"
+            });
+
+        var justification = request.Justification
+            ?? throw new TicketValidationException(new Dictionary<string, string> {
+                ["justification"] = "is required"
+            });
+
+        if (deadline.Kind != DateTimeKind.Utc) {
+            throw new TicketValidationException(new Dictionary<string, string> {
+                ["deadline"] = "must be in UTC"
+            });
+        }
+
+        var now = DateTime.UtcNow;
+
+        if (deadline < now) {
+            throw new TicketValidationException(new Dictionary<string, string> {
+                ["deadline"] = "must not be in the past"
+            });
+        }
+
+        var assigneeMembership = await _projectAccessService.GetMembershipAsync(
+            assigneeId,
+            ticket.ProjectId,
+            cancellationToken
+        );
+
+        if (assigneeMembership?.Role != ProjectRole.DEVELOPER) {
+            throw new TicketValidationException(new Dictionary<string, string> {
+                ["assignee_id"] = "must be a DEVELOPER member of the ticket project"
+            });
+        }
+
+        var previousAssigneeId = ticket.AssigneeId;
+        var nextStatus = ticket.Status == TicketStatus.NEW
+            ? TicketStatus.ASSIGNED
+            : ticket.Status;
+
+        await using var transaction = await _context.Database.BeginTransactionAsync(cancellationToken);
+
+        var hasChanges = false;
+
+        AddHistory(
+            ticket,
+            actorId,
+            "assignee_id",
+            ticket.AssigneeId?.ToString(),
+            assigneeId.ToString(),
+            now,
+            ref hasChanges
+        );
+
+        AddHistory(
+            ticket,
+            actorId,
+            "deadline",
+            ticket.Deadline?.ToString(),
+            deadline.ToString(),
+            now,
+            ref hasChanges
+        );
+
+        AddHistory(
+            ticket,
+            actorId,
+            "priority",
+            ticket.Priority.ToString(),
+            priority.ToString(),
+            now,
+            ref hasChanges
+        );
+
+        AddHistory(
+            ticket,
+            actorId,
+            "justification",
+            ticket.PlanJustification,
+            justification,
+            now,
+            ref hasChanges
+        );
+
+        AddHistory(
+            ticket,
+            actorId,
+            "status",
+            ticket.Status.ToString(),
+            nextStatus.ToString(),
+            now,
+            ref hasChanges
+        );
+
+        ticket.AssigneeId = assigneeId;
+        ticket.Deadline = deadline;
+        ticket.Priority = priority;
+        ticket.PlanJustification = justification;
+        ticket.Status = nextStatus;
+
+        if (hasChanges) {
+            ticket.UpdatedAt = now;
+
+            _notificationWriter.Add(
+                recipientId: assigneeId,
+                eventType: EventType.TICKET_ASSIGNED,
+                text: $"Вам назначен тикет BUG-{ticket.Number}: {ticket.Title}",
+                createdAt: now,
+                ticketId: ticket.Id
+            );
+
+            if (previousAssigneeId.HasValue && previousAssigneeId.Value != assigneeId) {
+                _notificationWriter.Add(
+                    recipientId: previousAssigneeId.Value,
+                    eventType: EventType.TICKET_ASSIGNED,
+                    text: $"Тикет BUG-{ticket.Number} переназначен другому разработчику: {ticket.Title}",
+                    createdAt: now,
+                    ticketId: ticket.Id
+                );
+            }
+        }
+
+        await _context.SaveChangesAsync(cancellationToken);
+        await transaction.CommitAsync(cancellationToken);
+
+
+        return MapToResponse(ticket);
+
+
     }
 
     public async Task<TicketListResponseDto> GetListAsync(
@@ -535,5 +687,23 @@ public class TicketService : ITicketService {
             CreatedAt = ticket.CreatedAt,
             UpdatedAt = ticket.UpdatedAt
         };
+    }
+
+    void AddHistory(TicketEntity ticket, Guid actorId, string field, string? oldValue, string? newValue, DateTime now, ref bool hasChanges) {
+        if (oldValue == newValue) {
+            return;
+        }
+
+        hasChanges = true;
+
+        _context.HistoryEntries.Add(new HistoryEntryEntity {
+            Ticket = ticket,
+            ChangedById = actorId,
+            Field = field,
+            OldValue = oldValue,
+            NewValue = newValue,
+            ChangedAt = now
+        });
+
     }
 }
