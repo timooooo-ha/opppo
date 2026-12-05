@@ -347,7 +347,7 @@ public class TicketService : ITicketService {
         );
 
         if (ticket.Status is not (TicketStatus.NEW or TicketStatus.ASSIGNED or TicketStatus.RETURNED)) {
-            throw new TicketValidationException(new Dictionary<string, string> {
+            throw new TicketConflictException(new Dictionary<string, string> {
                 ["status"] = "ticket can be planned only in NEW, ASSIGNED or RETURNED status"
             });
         }
@@ -367,10 +367,7 @@ public class TicketService : ITicketService {
                 ["priority"] = "is required"
             });
 
-        var justification = request.Justification
-            ?? throw new TicketValidationException(new Dictionary<string, string> {
-                ["justification"] = "is required"
-            });
+        var justification = NormalizeRequired(request.Justification, "justification");
 
         if (deadline.Kind != DateTimeKind.Utc) {
             throw new TicketValidationException(new Dictionary<string, string> {
