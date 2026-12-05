@@ -34,4 +34,10 @@ public interface ITicketService {
         Guid actorId,
         CancellationToken cancellationToken
     );
+
+    Task<TicketResponseDto> StartAsync(
+        Guid ticketId,
+        Guid actorId,
+        CancellationToken cancellationToken
+    );
 }

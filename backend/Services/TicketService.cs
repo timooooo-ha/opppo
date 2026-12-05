@@ -485,10 +485,7 @@ public class TicketService : ITicketService {
         await _context.SaveChangesAsync(cancellationToken);
         await transaction.CommitAsync(cancellationToken);
 
-
         return MapToResponse(ticket);
-
-
     }
 
     public async Task<TicketListResponseDto> GetListAsync(
@@ -677,6 +674,89 @@ public class TicketService : ITicketService {
                 })
                 .ToList()
         };
+    }
+
+    public async Task<TicketResponseDto> StartAsync(
+        Guid ticketId,
+        Guid actorId,
+        CancellationToken cancellationToken
+    ) {
+        var ticket = await _context.Tickets
+            .SingleOrDefaultAsync(
+                ticket => ticket.Id == ticketId,
+                cancellationToken);
+
+        if (ticket is null) {
+            throw new TicketNotFoundException();
+        }
+
+        await _projectAccessService.EnsureRoleAsync(
+            actorId,
+            ticket.ProjectId,
+            ProjectRole.DEVELOPER,
+            cancellationToken
+        );
+
+        if (ticket.AssigneeId != actorId) {
+            throw new ProjectAccessDeniedException();
+        }
+
+        if (ticket.Status is not (TicketStatus.ASSIGNED or TicketStatus.RETURNED)) {
+            throw new TicketConflictException(new Dictionary<string, string> {
+                ["status"] = "ticket can be started only in ASSIGNED or RETURNED status"
+            });
+        }
+
+        var lead = await _context.ProjectMembers
+            .AsNoTracking()
+            .SingleAsync(member =>
+                member.ProjectId == ticket.ProjectId && member.Role == ProjectRole.LEAD,
+                cancellationToken
+            );
+
+        var now = DateTime.UtcNow;
+
+        await using var transaction = await _context.Database.BeginTransactionAsync(cancellationToken);
+
+        var hasChanges = false;
+
+        AddHistory(
+            ticket,
+            actorId,
+            "assignee_id",
+            ticket.Status.ToString(),
+            TicketStatus.IN_PROGRESS.ToString(),
+            now,
+            ref hasChanges
+        );
+
+        ticket.Status = TicketStatus.IN_PROGRESS;
+
+        if (hasChanges) {
+            ticket.UpdatedAt = now;
+
+            _notificationWriter.Add(
+                recipientId: lead.UserId,
+                eventType: EventType.TICKET_IN_PROGRESS,
+                text: $"Тикет BUG-{ticket.Number} взят в работу: {ticket.Title}",
+                createdAt: now,
+                ticketId: ticket.Id
+            );
+
+            _notificationWriter.Add(
+               recipientId: ticket.AuthorId,
+               eventType: EventType.TICKET_IN_PROGRESS,
+               text: $"Тикет BUG-{ticket.Number} взят в работу: {ticket.Title}",
+               createdAt: now,
+               ticketId: ticket.Id
+           );
+
+        }
+
+        await _context.SaveChangesAsync(cancellationToken);
+        await transaction.CommitAsync(cancellationToken);
+
+        return MapToResponse(ticket);
     }
 
     private static string NormalizeRequired(string? value, string fieldName) {
