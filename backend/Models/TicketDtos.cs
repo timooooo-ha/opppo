@@ -75,7 +75,7 @@ public class MarkFixedRequestDto {
 
 public class VerifyTicketRequestDto {
     [Required(ErrorMessage = "is required")]
-    public bool? IsApprooved { get; set; }
+    public bool? IsApproved { get; set; }
 
     [MaxLength(2000, ErrorMessage = "must be at most 2000 characters")]
     public string? ReturnReason { get; set; }

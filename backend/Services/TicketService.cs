@@ -720,18 +720,18 @@ public class TicketService : ITicketService {
             });
         }
 
-        var isApprooved = request.IsApprooved
+        var isApproved = request.IsApproved
             ?? throw new TicketValidationException(new Dictionary<string, string> {
-                ["is_approoved"] = "is_required"
+                ["is_approved"] = "is_required"
             });
 
         string? returnReason = null;
 
-        if (!isApprooved) {
+        if (!isApproved) {
             returnReason = NormalizeRequired(request.ReturnReason, "return_reason");
         }
 
-        var nextStatus = isApprooved
+        var nextStatus = isApproved
             ? TicketStatus.CLOSED
             : TicketStatus.RETURNED;
 
@@ -760,7 +760,7 @@ public class TicketService : ITicketService {
 
         ticket.Status = nextStatus;
 
-        if (!isApprooved) {
+        if (!isApproved) {
             _context.Comments.Add(new CommentEntity {
                 Ticket = ticket,
                 AuthorId = actorId,
@@ -773,7 +773,7 @@ public class TicketService : ITicketService {
         if (hasChanges) {
             ticket.UpdatedAt = now;
 
-            if (isApprooved) {
+            if (isApproved) {
                 _notificationWriter.Add(
                     recipientId: ticket.AssigneeId!.Value,
                     eventType: EventType.TICKET_CLOSED,
