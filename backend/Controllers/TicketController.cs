@@ -44,6 +44,9 @@ public class TicketController : ControllerBase {
         catch (TicketValidationException exception) {
             return BadRequest(exception.Errors);
         }
+        catch (TicketConflictException exception) {
+            return Conflict(exception.Errors);
+        }
     }
 
     [HttpPut("{id:guid}")]

@@ -48,6 +48,20 @@ public class TicketService : ITicketService {
         var description = NormalizeRequired(request.Description, "description");
         var reproductionSteps = NormalizeRequired(request.ReproductionSteps, "reproduction_steps");
 
+        var titleExists = await _context.Tickets
+            .AsNoTracking()
+            .AnyAsync(
+                ticket => ticket.ProjectId == projectId && ticket.Title == title,
+                cancellationToken
+            );
+
+        if (titleExists) {
+            throw new TicketConflictException(new Dictionary<string, string> {
+                ["title"] = "ticket with this title already exists in this project"
+            });
+        }
+
+
         if (request.ModuleId.HasValue) {
             var moduleExists = await _context.Modules
                 .AsNoTracking()
@@ -187,6 +201,19 @@ public class TicketService : ITicketService {
         var title = NormalizeRequired(request.Title, "title");
         var description = NormalizeRequired(request.Description, "description");
         var reproductionSteps = NormalizeRequired(request.ReproductionSteps, "reproduction_steps");
+
+        var titleExists = await _context.Tickets
+            .AsNoTracking()
+            .AnyAsync(
+                otherTicket => otherTicket.ProjectId == ticket.ProjectId && otherTicket.Id != ticket.Id && ticket.Title == title,
+                cancellationToken
+            );
+
+        if (titleExists) {
+            throw new TicketConflictException(new Dictionary<string, string> {
+                ["title"] = "ticket with this title already exists in this project"
+            });
+        }
 
         var priority = request.Priority
             ?? throw new TicketValidationException(new Dictionary<string, string> {
