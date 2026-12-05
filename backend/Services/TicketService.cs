@@ -807,6 +807,146 @@ public class TicketService : ITicketService {
         return MapToResponse(ticket);
     }
 
+    public async Task<TicketResponseDto> RejectAsync(
+        Guid ticketId,
+        RejectTicketRequestDto request,
+        Guid actorId,
+        CancellationToken cancellationToken
+    ) {
+        var ticket = await _context.Tickets
+            .SingleOrDefaultAsync(
+                ticket => ticket.Id == ticketId,
+                cancellationToken);
+
+        if (ticket is null) {
+            throw new TicketNotFoundException();
+        }
+
+        await _projectAccessService.EnsureRoleAsync(
+            actorId,
+            ticket.ProjectId,
+            ProjectRole.LEAD,
+            cancellationToken
+        );
+
+        if (ticket.Status is not (TicketStatus.NEW or TicketStatus.ASSIGNED)) {
+            throw new TicketConflictException(new Dictionary<string, string> {
+                ["status"] = "ticket can be rejected only in NEW or ASSIGNED status"
+            });
+        }
+
+        var rejectReason = request.Reason
+            ?? throw new TicketValidationException(new Dictionary<string, string> {
+                ["reject_reason"] = "is required"
+            });
+
+        var comment = NormalizeRequired(request.Comment, "comment");
+
+        Guid? duplicateOfId = null;
+
+        if (rejectReason == RejectReason.DUPLICATE) {
+            duplicateOfId = request.DuplicateOfId
+                ?? throw new TicketValidationException(new Dictionary<string, string> {
+                    ["duplicate_of_id"] = "is required"
+                });
+
+            if (duplicateOfId.Value == ticket.Id) {
+                throw new TicketValidationException(new Dictionary<string, string> {
+                    ["duplicate_of_id"] = "must not reference the ticket itself"
+                });
+            }
+
+            var duplicateExists = await _context.Tickets
+                .AsNoTracking()
+                .AnyAsync(originalTicket =>
+                    originalTicket.ProjectId == ticket.ProjectId && originalTicket.ProjectId == duplicateOfId.Value,
+                    cancellationToken
+                );
+
+            if (!duplicateExists) {
+                throw new TicketValidationException(new Dictionary<string, string> {
+                    ["duplicate_of_id"] = "ticket was not found in this project"
+                });
+            }
+        }
+
+        var now = DateTime.UtcNow;
+
+        await using var transaction = await _context.Database.BeginTransactionAsync(cancellationToken);
+
+        var hasChanges = false;
+
+        AddHistory(
+            ticket,
+            actorId,
+            "reject_reason",
+            ticket.RejectReason?.ToString(),
+            rejectReason.ToString(),
+            now,
+            ref hasChanges
+        );
+
+        AddHistory(
+            ticket,
+            actorId,
+            "duplicate_of_id",
+            ticket.DuplicateOfId?.ToString(),
+            duplicateOfId?.ToString(),
+            now,
+            ref hasChanges
+        );
+
+        AddHistory(
+            ticket,
+            actorId,
+            "status",
+            ticket.Status.ToString(),
+            TicketStatus.REJECTED.ToString(),
+            now,
+            ref hasChanges
+        );
+
+        ticket.RejectReason = rejectReason;
+        ticket.DuplicateOfId = duplicateOfId;
+        ticket.Status = TicketStatus.REJECTED;
+
+        _context.Comments.Add(new CommentEntity {
+            Ticket = ticket,
+            AuthorId = actorId,
+            Text = comment,
+            Kind = CommentKind.REJECT_REASON,
+            CreatedAt = now
+        });
+
+        if (hasChanges) {
+            ticket.UpdatedAt = now;
+
+            _notificationWriter.Add(
+                recipientId: ticket.AuthorId,
+                eventType: EventType.TICKET_REJECTED,
+                text: $"Тикет BUG-{ticket.Number} отклонен: {ticket.Title}",
+                createdAt: now,
+                ticketId: ticket.Id
+            );
+
+            if (ticket.AssigneeId.HasValue && ticket.AssigneeId.Value != ticket.AuthorId) {
+                _notificationWriter.Add(
+                    recipientId: ticket.AssigneeId.Value,
+                    eventType: EventType.TICKET_ASSIGNED,
+                    text: $"Тикет BUG-{ticket.Number} отклонен: {ticket.Title}",
+                    createdAt: now,
+                    ticketId: ticket.Id
+                );
+            }
+        }
+
+        await _context.SaveChangesAsync(cancellationToken);
+        await transaction.CommitAsync(cancellationToken);
+
+        return MapToResponse(ticket);
+
+    }
+
     public async Task<TicketListResponseDto> GetListAsync(
         TicketFilterRequestDto filter,
         Guid actorId,

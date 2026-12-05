@@ -54,4 +54,11 @@ public interface ITicketService {
         Guid actorId,
         CancellationToken cancellationToken
     );
+
+    Task<TicketResponseDto> RejectAsync(
+        Guid ticketId,
+        RejectTicketRequestDto request,
+        Guid actorId,
+        CancellationToken cancellationToken
+    );
 }
