@@ -205,7 +205,7 @@ public class TicketService : ITicketService {
         var titleExists = await _context.Tickets
             .AsNoTracking()
             .AnyAsync(
-                otherTicket => otherTicket.ProjectId == ticket.ProjectId && otherTicket.Id != ticket.Id && ticket.Title == otherTicket.Title,
+                otherTicket => otherTicket.ProjectId == ticket.ProjectId && otherTicket.Id != ticket.Id && otherTicket.Title == title,
                 cancellationToken
             );
 
