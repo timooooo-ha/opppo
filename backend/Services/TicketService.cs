@@ -859,7 +859,7 @@ public class TicketService : ITicketService {
             var duplicateExists = await _context.Tickets
                 .AsNoTracking()
                 .AnyAsync(originalTicket =>
-                    originalTicket.ProjectId == ticket.ProjectId && originalTicket.ProjectId == duplicateOfId.Value,
+                    originalTicket.ProjectId == ticket.ProjectId && originalTicket.Id == duplicateOfId.Value,
                     cancellationToken
                 );
 
