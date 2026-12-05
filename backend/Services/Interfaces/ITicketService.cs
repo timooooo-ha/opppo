@@ -40,4 +40,11 @@ public interface ITicketService {
         Guid actorId,
         CancellationToken cancellationToken
     );
+
+    Task<TicketResponseDto> MarkFixedAsync(
+        Guid ticketId,
+        MarkFixedRequestDto request,
+        Guid actorId,
+        CancellationToken cancellationToken
+    );
 }

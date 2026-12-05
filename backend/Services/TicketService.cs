@@ -759,6 +759,128 @@ public class TicketService : ITicketService {
         return MapToResponse(ticket);
     }
 
+    public async Task<TicketResponseDto> MarkFixedAsync(
+        Guid ticketId,
+        MarkFixedRequestDto request,
+        Guid actorId,
+        CancellationToken cancellationToken
+    ) {
+        var ticket = await _context.Tickets
+            .AsNoTracking()
+            .Include(ticket => ticket.Project)
+            .SingleOrDefaultAsync(
+                ticket => ticket.Id == ticketId,
+                cancellationToken);
+
+        if (ticket is null) {
+            throw new TicketNotFoundException();
+        }
+
+        await _projectAccessService.EnsureRoleAsync(
+            actorId,
+            ticket.ProjectId,
+            ProjectRole.DEVELOPER,
+            cancellationToken
+        );
+
+        if (ticket.AssigneeId != actorId) {
+            throw new ProjectAccessDeniedException();
+        }
+
+        if (ticket.Status is not TicketStatus.IN_PROGRESS) {
+            throw new TicketConflictException(new Dictionary<string, string> {
+                ["status"] = "ticket can be marked fixed only in IN_PROGRESS status"
+            });
+        }
+
+        var fixedInVersion = NormalizeRequired(request.FixedInVersion, "fixed_in_version");
+        var fixLink = NormalizeRequired(request.FixLink, "fix_link");
+        var note = string.IsNullOrWhiteSpace(request.Note)
+            ? null
+            : request.Note.Trim();
+
+        var repositoryUrl = ticket.Project.RepositoryUrl.Trim().TrimEnd('/');
+        var fixLinkPointsToRepository = fixLink.StartsWith(
+            repositoryUrl + "/",
+            StringComparison.OrdinalIgnoreCase
+        );
+
+        if (!fixLinkPointsToRepository) {
+            throw new TicketValidationException(new Dictionary<string, string> {
+                ["fix_link"] = $"must point to project repository: {repositoryUrl}"
+            });
+        }
+
+        var now = DateTime.UtcNow;
+
+        await using var transaction = await _context.Database.BeginTransactionAsync(cancellationToken);
+
+        var hasChanges = false;
+
+        AddHistory(
+            ticket,
+            actorId,
+            "fixed_in_version",
+            ticket.FixedInVersion,
+            fixedInVersion,
+            now,
+            ref hasChanges
+        );
+
+        AddHistory(
+            ticket,
+            actorId,
+            "fixed_in_version",
+            ticket.FixLink,
+            fixLink,
+            now,
+            ref hasChanges
+        );
+
+        AddHistory(
+            ticket,
+            actorId,
+            "status",
+            ticket.Status.ToString(),
+            TicketStatus.IN_REVIEW.ToString(),
+            now,
+            ref hasChanges
+        );
+
+        ticket.FixedInVersion = fixedInVersion;
+        ticket.FixLink = fixLink;
+        ticket.Status = TicketStatus.IN_REVIEW;
+
+        if (note is not null) {
+            _context.Comments.Add(new CommentEntity {
+                Ticket = ticket,
+                AuthorId = actorId,
+                Text = note,
+                Kind = CommentKind.FIX_NOTE,
+                CreatedAt = now
+            });
+        }
+
+        if (hasChanges) {
+            ticket.UpdatedAt = now;
+
+            _notificationWriter.Add(
+                recipientId: ticket.AuthorId,
+                eventType: EventType.TICKET_IN_REVIEW,
+                text: $"Тикет BUG-{ticket.Number} отправлен на проверку: {ticket.Title}",
+                createdAt: now,
+                ticketId: ticket.Id
+            );
+
+        }
+
+        await _context.SaveChangesAsync(cancellationToken);
+        await transaction.CommitAsync(cancellationToken);
+
+        return MapToResponse(ticket);
+
+    }
+
     private static string NormalizeRequired(string? value, string fieldName) {
         if (string.IsNullOrWhiteSpace(value)) {
             throw new TicketValidationException(new Dictionary<string, string> {
