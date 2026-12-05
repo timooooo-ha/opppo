@@ -124,7 +124,7 @@ public class TicketController : ControllerBase {
     }
 
     [HttpPost("{id:guid}/start")]
-    public async Task<ActionResult<TicketResponseDto>> Plan(
+    public async Task<ActionResult<TicketResponseDto>> Start(
         [FromRoute] Guid id,
         CancellationToken cancellationToken
     ) {

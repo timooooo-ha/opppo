@@ -723,7 +723,7 @@ public class TicketService : ITicketService {
         AddHistory(
             ticket,
             actorId,
-            "assignee_id",
+            "status",
             ticket.Status.ToString(),
             TicketStatus.IN_PROGRESS.ToString(),
             now,
