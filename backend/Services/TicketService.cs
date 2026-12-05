@@ -766,7 +766,6 @@ public class TicketService : ITicketService {
         CancellationToken cancellationToken
     ) {
         var ticket = await _context.Tickets
-            .AsNoTracking()
             .Include(ticket => ticket.Project)
             .SingleOrDefaultAsync(
                 ticket => ticket.Id == ticketId,
