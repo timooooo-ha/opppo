@@ -155,6 +155,43 @@ public class TicketController : ControllerBase {
         }
     }
 
+    [HttpPost("{id:guid}/fix")]
+    public async Task<ActionResult<TicketResponseDto>> MarkFixed(
+        [FromRoute] Guid id,
+        [FromBody] MarkFixedRequestDto request,
+        CancellationToken cancellationToken
+    ) {
+        if (!Guid.TryParse(User.FindFirstValue("sub"), out var actorId)) {
+            return Unauthorized();
+        }
+
+        try {
+            var response = await _ticketService.MarkFixedAsync(
+                id,
+                request,
+                actorId,
+                cancellationToken
+            );
+
+            return Ok(response);
+        }
+        catch (TicketNotFoundException) {
+            return NotFound();
+        }
+        catch (ProjectNotFoundException) {
+            return NotFound();
+        }
+        catch (ProjectAccessDeniedException) {
+            return Forbid();
+        }
+        catch (TicketValidationException exception) {
+            return BadRequest(exception.Errors);
+        }
+        catch (TicketConflictException exception) {
+            return Conflict(exception.Errors);
+        }
+    }
+
     [HttpGet]
     public async Task<ActionResult<TicketListResponseDto>> GetList(
         [FromQuery] TicketFilterRequestDto filter,
