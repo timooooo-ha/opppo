@@ -121,6 +121,9 @@ public class AppDbContext : DbContext {
         modelBuilder.Entity<TicketEntity>()
             .HasIndex(ticket => new { ticket.ProjectId, ticket.Number })
             .IsUnique();
+        modelBuilder.Entity<TicketEntity>()
+            .HasIndex(ticket => new { ticket.ProjectId, ticket.Title })
+            .IsUnique();
 
         modelBuilder.Entity<CommentEntity>()
             .HasOne(comment => comment.Ticket)

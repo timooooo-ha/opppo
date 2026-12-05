@@ -355,6 +355,9 @@ namespace WebApiApp.Migrations
                     b.HasIndex("ProjectId", "Number")
                         .IsUnique();
 
+                    b.HasIndex("ProjectId", "Title")
+                        .IsUnique();
+
                     b.ToTable("tickets");
                 });
 
