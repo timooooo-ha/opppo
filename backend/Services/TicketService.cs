@@ -722,7 +722,7 @@ public class TicketService : ITicketService {
 
         var isApproved = request.IsApproved
             ?? throw new TicketValidationException(new Dictionary<string, string> {
-                ["is_approved"] = "is_required"
+                ["is_approved"] = "is required"
             });
 
         string? returnReason = null;
