@@ -123,6 +123,38 @@ public class TicketController : ControllerBase {
         }
     }
 
+    [HttpPost("{id:guid}/start")]
+    public async Task<ActionResult<TicketResponseDto>> Plan(
+        [FromRoute] Guid id,
+        CancellationToken cancellationToken
+    ) {
+        if (!Guid.TryParse(User.FindFirstValue("sub"), out var actorId)) {
+            return Unauthorized();
+        }
+
+        try {
+            var response = await _ticketService.StartAsync(
+                id,
+                actorId,
+                cancellationToken
+            );
+
+            return Ok(response);
+        }
+        catch (TicketNotFoundException) {
+            return NotFound();
+        }
+        catch (ProjectNotFoundException) {
+            return NotFound();
+        }
+        catch (ProjectAccessDeniedException) {
+            return Forbid();
+        }
+        catch (TicketConflictException exception) {
+            return Conflict(exception.Errors);
+        }
+    }
+
     [HttpGet]
     public async Task<ActionResult<TicketListResponseDto>> GetList(
         [FromQuery] TicketFilterRequestDto filter,
