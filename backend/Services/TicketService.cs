@@ -837,7 +837,7 @@ public class TicketService : ITicketService {
 
         var rejectReason = request.Reason
             ?? throw new TicketValidationException(new Dictionary<string, string> {
-                ["reject_reason"] = "is required"
+                ["reason"] = "is required"
             });
 
         var comment = NormalizeRequired(request.Comment, "comment");
@@ -847,7 +847,7 @@ public class TicketService : ITicketService {
         if (rejectReason == RejectReason.DUPLICATE) {
             duplicateOfId = request.DuplicateOfId
                 ?? throw new TicketValidationException(new Dictionary<string, string> {
-                    ["duplicate_of_id"] = "is required"
+                    ["duplicate_of_id"] = "is required when reason is DUPLICATE"
                 });
 
             if (duplicateOfId.Value == ticket.Id) {
