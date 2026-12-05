@@ -830,7 +830,7 @@ public class TicketService : ITicketService {
         AddHistory(
             ticket,
             actorId,
-            "fixed_in_version",
+            "fix_link",
             ticket.FixLink,
             fixLink,
             now,
