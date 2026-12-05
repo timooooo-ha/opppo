@@ -488,194 +488,6 @@ public class TicketService : ITicketService {
         return MapToResponse(ticket);
     }
 
-    public async Task<TicketListResponseDto> GetListAsync(
-        TicketFilterRequestDto filter,
-        Guid actorId,
-        CancellationToken cancellationToken
-    ) {
-        var projectId = filter.ProjectId
-            ?? throw new TicketValidationException(new Dictionary<string, string> {
-                ["project_id"] = "is required"
-            });
-
-        await _projectAccessService.EnsureMemberAsync(
-            actorId,
-            projectId,
-            cancellationToken
-        );
-
-        var query = _context.Tickets
-            .AsNoTracking()
-            .Where(ticket => ticket.ProjectId == projectId);
-
-        if (filter.Status.HasValue) {
-            query = query.Where(ticket => ticket.Status == filter.Status.Value);
-        }
-
-        if (filter.Priority.HasValue) {
-            query = query.Where(ticket => ticket.Priority == filter.Priority.Value);
-        }
-
-        if (filter.AssigneeId.HasValue) {
-            query = query.Where(ticket => ticket.AssigneeId == filter.AssigneeId.Value);
-        }
-
-        if (filter.ModuleId.HasValue) {
-            query = query.Where(ticket => ticket.ModuleId == filter.ModuleId.Value);
-        }
-
-        var search = filter.Search?.Trim();
-
-        if (!string.IsNullOrEmpty(search)) {
-            var numberText = search.StartsWith("BUG-", StringComparison.OrdinalIgnoreCase)
-                ? search[4..]
-                : search;
-
-            var hasNumber = int.TryParse(numberText, out var number);
-
-
-            query = query.Where(ticket =>
-                EF.Functions.ILike(
-                    ticket.Title,
-                    $"%{search}%"
-                ) || (hasNumber && ticket.Number == number)
-            );
-        }
-
-        var totalCount = await query.CountAsync(cancellationToken);
-
-        var items = await query
-            .OrderByDescending(ticket => ticket.UpdatedAt)
-            .ThenByDescending(ticket => ticket.Id)
-            .Skip((filter.Page - 1) * filter.PageSize)
-            .Take(filter.PageSize)
-            .Select(ticket => new TicketListItemResponseDto {
-                Id = ticket.Id,
-                ProjectId = ticket.ProjectId,
-                Number = ticket.Number,
-                Title = ticket.Title,
-                Status = ticket.Status,
-                Priority = ticket.Priority,
-                AuthorId = ticket.AuthorId,
-                AuthorFullName = ticket.Author.FullName,
-                AssigneeId = ticket.AssigneeId,
-                AssigneeFullName = ticket.Assignee != null
-                    ? ticket.Assignee.FullName
-                    : null,
-                ModuleId = ticket.ModuleId,
-                ModuleName = ticket.Module != null
-                    ? ticket.Module.Name
-                    : null,
-                Deadline = ticket.Deadline,
-                CreatedAt = ticket.CreatedAt,
-                UpdatedAt = ticket.UpdatedAt
-            })
-            .ToListAsync(cancellationToken);
-
-        return new TicketListResponseDto {
-            TotalCount = totalCount,
-            Page = filter.Page,
-            PageSize = filter.PageSize,
-            Items = items
-        };
-    }
-
-    public async Task<TicketDetailsResponseDto> GetDetailsAsync(
-        Guid ticketId,
-        Guid actorId,
-        CancellationToken cancellationToken
-    ) {
-        var ticket = await _context.Tickets
-            .AsNoTracking()
-            .Include(ticket => ticket.Author)
-            .Include(ticket => ticket.Assignee)
-            .Include(ticket => ticket.Module)
-            .Include(ticket => ticket.Attachments)
-            .Include(ticket => ticket.Comments)
-                .ThenInclude(comment => comment.Author)
-            .Include(ticket => ticket.History)
-                .ThenInclude(entry => entry.ChangedBy)
-            .AsSplitQuery()
-            .SingleOrDefaultAsync(
-                ticket => ticket.Id == ticketId,
-                cancellationToken);
-
-        if (ticket is null) {
-            throw new TicketNotFoundException();
-        }
-
-        await _projectAccessService.EnsureMemberAsync(
-            actorId,
-            ticket.ProjectId,
-            cancellationToken
-        );
-
-        return new TicketDetailsResponseDto {
-            Id = ticket.Id,
-            ProjectId = ticket.ProjectId,
-            Number = ticket.Number,
-            AuthorId = ticket.AuthorId,
-            AssigneeId = ticket.AssigneeId,
-            ModuleId = ticket.ModuleId,
-            DuplicateOfId = ticket.DuplicateOfId,
-            Title = ticket.Title,
-            Description = ticket.Description,
-            ReproductionSteps = ticket.ReproductionSteps,
-            Priority = ticket.Priority,
-            Status = ticket.Status,
-            Deadline = ticket.Deadline,
-            PlanJustification = ticket.PlanJustification,
-            FixedInVersion = ticket.FixedInVersion,
-            FixLink = ticket.FixLink,
-            RejectReason = ticket.RejectReason,
-            CreatedAt = ticket.CreatedAt,
-            UpdatedAt = ticket.UpdatedAt,
-            AuthorFullName = ticket.Author.FullName,
-            AssigneeFullName = ticket.Assignee?.FullName,
-            ModuleName = ticket.Module?.Name,
-            Attachments = ticket.Attachments
-                .OrderBy(attachment => attachment.UploadedAt)
-                .ThenBy(attachment => attachment.Id)
-                .Select(attachment => new AttachmentResponseDto {
-                    Id = attachment.Id,
-                    TicketId = attachment.TicketId,
-                    UploadedById = attachment.UploadedById,
-                    FileName = attachment.FileName,
-                    MimeType = attachment.MimeType,
-                    SizeBytes = attachment.SizeBytes,
-                    UploadedAt = attachment.UploadedAt,
-                    ExpiresAt = attachment.ExpiresAt
-                })
-                .ToList(),
-            Comments = ticket.Comments
-                .OrderBy(comment => comment.CreatedAt)
-                .ThenBy(comment => comment.Id)
-                .Select(comment => new CommentResponseDto {
-                    Id = comment.Id,
-                    TicketId = comment.TicketId,
-                    AuthorId = comment.AuthorId,
-                    AuthorFullName = comment.Author.FullName,
-                    Text = comment.Text,
-                    Kind = comment.Kind,
-                    CreatedAt = comment.CreatedAt
-                })
-                .ToList(),
-            History = ticket.History
-                .OrderBy(entry => entry.ChangedAt)
-                .ThenBy(entry => entry.Id)
-                .Select(entry => new HistoryEntryResponseDto {
-                    Id = entry.Id,
-                    ChangedById = entry.ChangedById,
-                    ChangedByFullName = entry.ChangedBy.FullName,
-                    Field = entry.Field,
-                    OldValue = entry.OldValue,
-                    NewValue = entry.NewValue,
-                    ChangedAt = entry.ChangedAt
-                })
-                .ToList()
-        };
-    }
-
     public async Task<TicketResponseDto> StartAsync(
         Guid ticketId,
         Guid actorId,
@@ -993,6 +805,194 @@ public class TicketService : ITicketService {
         await transaction.CommitAsync(cancellationToken);
 
         return MapToResponse(ticket);
+    }
+
+    public async Task<TicketListResponseDto> GetListAsync(
+        TicketFilterRequestDto filter,
+        Guid actorId,
+        CancellationToken cancellationToken
+    ) {
+        var projectId = filter.ProjectId
+            ?? throw new TicketValidationException(new Dictionary<string, string> {
+                ["project_id"] = "is required"
+            });
+
+        await _projectAccessService.EnsureMemberAsync(
+            actorId,
+            projectId,
+            cancellationToken
+        );
+
+        var query = _context.Tickets
+            .AsNoTracking()
+            .Where(ticket => ticket.ProjectId == projectId);
+
+        if (filter.Status.HasValue) {
+            query = query.Where(ticket => ticket.Status == filter.Status.Value);
+        }
+
+        if (filter.Priority.HasValue) {
+            query = query.Where(ticket => ticket.Priority == filter.Priority.Value);
+        }
+
+        if (filter.AssigneeId.HasValue) {
+            query = query.Where(ticket => ticket.AssigneeId == filter.AssigneeId.Value);
+        }
+
+        if (filter.ModuleId.HasValue) {
+            query = query.Where(ticket => ticket.ModuleId == filter.ModuleId.Value);
+        }
+
+        var search = filter.Search?.Trim();
+
+        if (!string.IsNullOrEmpty(search)) {
+            var numberText = search.StartsWith("BUG-", StringComparison.OrdinalIgnoreCase)
+                ? search[4..]
+                : search;
+
+            var hasNumber = int.TryParse(numberText, out var number);
+
+
+            query = query.Where(ticket =>
+                EF.Functions.ILike(
+                    ticket.Title,
+                    $"%{search}%"
+                ) || (hasNumber && ticket.Number == number)
+            );
+        }
+
+        var totalCount = await query.CountAsync(cancellationToken);
+
+        var items = await query
+            .OrderByDescending(ticket => ticket.UpdatedAt)
+            .ThenByDescending(ticket => ticket.Id)
+            .Skip((filter.Page - 1) * filter.PageSize)
+            .Take(filter.PageSize)
+            .Select(ticket => new TicketListItemResponseDto {
+                Id = ticket.Id,
+                ProjectId = ticket.ProjectId,
+                Number = ticket.Number,
+                Title = ticket.Title,
+                Status = ticket.Status,
+                Priority = ticket.Priority,
+                AuthorId = ticket.AuthorId,
+                AuthorFullName = ticket.Author.FullName,
+                AssigneeId = ticket.AssigneeId,
+                AssigneeFullName = ticket.Assignee != null
+                    ? ticket.Assignee.FullName
+                    : null,
+                ModuleId = ticket.ModuleId,
+                ModuleName = ticket.Module != null
+                    ? ticket.Module.Name
+                    : null,
+                Deadline = ticket.Deadline,
+                CreatedAt = ticket.CreatedAt,
+                UpdatedAt = ticket.UpdatedAt
+            })
+            .ToListAsync(cancellationToken);
+
+        return new TicketListResponseDto {
+            TotalCount = totalCount,
+            Page = filter.Page,
+            PageSize = filter.PageSize,
+            Items = items
+        };
+    }
+
+    public async Task<TicketDetailsResponseDto> GetDetailsAsync(
+        Guid ticketId,
+        Guid actorId,
+        CancellationToken cancellationToken
+    ) {
+        var ticket = await _context.Tickets
+            .AsNoTracking()
+            .Include(ticket => ticket.Author)
+            .Include(ticket => ticket.Assignee)
+            .Include(ticket => ticket.Module)
+            .Include(ticket => ticket.Attachments)
+            .Include(ticket => ticket.Comments)
+                .ThenInclude(comment => comment.Author)
+            .Include(ticket => ticket.History)
+                .ThenInclude(entry => entry.ChangedBy)
+            .AsSplitQuery()
+            .SingleOrDefaultAsync(
+                ticket => ticket.Id == ticketId,
+                cancellationToken);
+
+        if (ticket is null) {
+            throw new TicketNotFoundException();
+        }
+
+        await _projectAccessService.EnsureMemberAsync(
+            actorId,
+            ticket.ProjectId,
+            cancellationToken
+        );
+
+        return new TicketDetailsResponseDto {
+            Id = ticket.Id,
+            ProjectId = ticket.ProjectId,
+            Number = ticket.Number,
+            AuthorId = ticket.AuthorId,
+            AssigneeId = ticket.AssigneeId,
+            ModuleId = ticket.ModuleId,
+            DuplicateOfId = ticket.DuplicateOfId,
+            Title = ticket.Title,
+            Description = ticket.Description,
+            ReproductionSteps = ticket.ReproductionSteps,
+            Priority = ticket.Priority,
+            Status = ticket.Status,
+            Deadline = ticket.Deadline,
+            PlanJustification = ticket.PlanJustification,
+            FixedInVersion = ticket.FixedInVersion,
+            FixLink = ticket.FixLink,
+            RejectReason = ticket.RejectReason,
+            CreatedAt = ticket.CreatedAt,
+            UpdatedAt = ticket.UpdatedAt,
+            AuthorFullName = ticket.Author.FullName,
+            AssigneeFullName = ticket.Assignee?.FullName,
+            ModuleName = ticket.Module?.Name,
+            Attachments = ticket.Attachments
+                .OrderBy(attachment => attachment.UploadedAt)
+                .ThenBy(attachment => attachment.Id)
+                .Select(attachment => new AttachmentResponseDto {
+                    Id = attachment.Id,
+                    TicketId = attachment.TicketId,
+                    UploadedById = attachment.UploadedById,
+                    FileName = attachment.FileName,
+                    MimeType = attachment.MimeType,
+                    SizeBytes = attachment.SizeBytes,
+                    UploadedAt = attachment.UploadedAt,
+                    ExpiresAt = attachment.ExpiresAt
+                })
+                .ToList(),
+            Comments = ticket.Comments
+                .OrderBy(comment => comment.CreatedAt)
+                .ThenBy(comment => comment.Id)
+                .Select(comment => new CommentResponseDto {
+                    Id = comment.Id,
+                    TicketId = comment.TicketId,
+                    AuthorId = comment.AuthorId,
+                    AuthorFullName = comment.Author.FullName,
+                    Text = comment.Text,
+                    Kind = comment.Kind,
+                    CreatedAt = comment.CreatedAt
+                })
+                .ToList(),
+            History = ticket.History
+                .OrderBy(entry => entry.ChangedAt)
+                .ThenBy(entry => entry.Id)
+                .Select(entry => new HistoryEntryResponseDto {
+                    Id = entry.Id,
+                    ChangedById = entry.ChangedById,
+                    ChangedByFullName = entry.ChangedBy.FullName,
+                    Field = entry.Field,
+                    OldValue = entry.OldValue,
+                    NewValue = entry.NewValue,
+                    ChangedAt = entry.ChangedAt
+                })
+                .ToList()
+        };
     }
 
     private static string NormalizeRequired(string? value, string fieldName) {
