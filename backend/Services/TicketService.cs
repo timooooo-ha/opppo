@@ -418,8 +418,8 @@ public class TicketService : ITicketService {
             ticket,
             actorId,
             "deadline",
-            ticket.Deadline?.ToString(),
-            deadline.ToString(),
+            ticket.Deadline?.ToString("O"),
+            deadline.ToString("O"),
             now,
             ref hasChanges
         );
