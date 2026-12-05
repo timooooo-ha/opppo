@@ -880,6 +880,121 @@ public class TicketService : ITicketService {
 
     }
 
+    public async Task<TicketResponseDto> VerifyAsync(
+        Guid ticketId,
+        VerifyTicketRequestDto request,
+        Guid actorId,
+        CancellationToken cancellationToken
+    ) {
+        var ticket = await _context.Tickets
+            .SingleOrDefaultAsync(
+                ticket => ticket.Id == ticketId,
+                cancellationToken);
+
+        if (ticket is null) {
+            throw new TicketNotFoundException();
+        }
+
+        await _projectAccessService.EnsureRoleAsync(
+            actorId,
+            ticket.ProjectId,
+            ProjectRole.TESTER,
+            cancellationToken
+        );
+
+        if (ticket.Status is not TicketStatus.IN_REVIEW) {
+            throw new TicketConflictException(new Dictionary<string, string> {
+                ["status"] = "ticket can be verified only in IN_REVIEW status"
+            });
+        }
+
+        var isApprooved = request.IsApprooved
+            ?? throw new TicketValidationException(new Dictionary<string, string> {
+                ["is_approoved"] = "is_required"
+            });
+
+        string? returnReason = null;
+
+        if (!isApprooved) {
+            returnReason = NormalizeRequired(request.ReturnReason, "return_reason");
+        }
+
+        var nextStatus = isApprooved
+            ? TicketStatus.CLOSED
+            : TicketStatus.RETURNED;
+
+        var lead = await _context.ProjectMembers
+            .AsNoTracking()
+            .SingleAsync(member =>
+                member.ProjectId == ticket.ProjectId && member.Role == ProjectRole.LEAD,
+                cancellationToken
+            );
+
+        var now = DateTime.UtcNow;
+
+        await using var transaction = await _context.Database.BeginTransactionAsync(cancellationToken);
+
+        var hasChanges = false;
+
+        AddHistory(
+            ticket,
+            actorId,
+            "status",
+            ticket.Status.ToString(),
+            nextStatus.ToString(),
+            now,
+            ref hasChanges
+        );
+
+        ticket.Status = nextStatus;
+
+        if (!isApprooved) {
+            _context.Comments.Add(new CommentEntity {
+                Ticket = ticket,
+                AuthorId = actorId,
+                Text = returnReason!,
+                Kind = CommentKind.RETURN_REASON,
+                CreatedAt = now
+            });
+        }
+
+        if (hasChanges) {
+            ticket.UpdatedAt = now;
+
+            if (isApprooved) {
+                _notificationWriter.Add(
+                    recipientId: ticket.AssigneeId!.Value,
+                    eventType: EventType.TICKET_CLOSED,
+                    text: $"Тикет BUG-{ticket.Number} закрыт: {ticket.Title}",
+                    createdAt: now,
+                    ticketId: ticket.Id
+                );
+
+                _notificationWriter.Add(
+                    recipientId: lead.UserId,
+                    eventType: EventType.TICKET_CLOSED,
+                    text: $"Тикет BUG-{ticket.Number} закрыт: {ticket.Title}",
+                    createdAt: now,
+                    ticketId: ticket.Id
+                );
+            }
+            else {
+                _notificationWriter.Add(
+                    recipientId: ticket.AssigneeId!.Value,
+                    eventType: EventType.TICKET_CLOSED,
+                    text: $"Тикет BUG-{ticket.Number} возвращен на доработку: {ticket.Title}",
+                    createdAt: now,
+                    ticketId: ticket.Id
+                );
+            }
+        }
+
+        await _context.SaveChangesAsync(cancellationToken);
+        await transaction.CommitAsync(cancellationToken);
+
+        return MapToResponse(ticket);
+    }
+
     private static string NormalizeRequired(string? value, string fieldName) {
         if (string.IsNullOrWhiteSpace(value)) {
             throw new TicketValidationException(new Dictionary<string, string> {

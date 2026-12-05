@@ -47,4 +47,11 @@ public interface ITicketService {
         Guid actorId,
         CancellationToken cancellationToken
     );
+
+    Task<TicketResponseDto> VerifyAsync(
+        Guid ticketId,
+        VerifyTicketRequestDto request,
+        Guid actorId,
+        CancellationToken cancellationToken
+    );
 }
