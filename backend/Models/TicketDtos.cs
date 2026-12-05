@@ -59,6 +59,20 @@ public class PlanTicketRequestDto {
     public string Justification { get; set; } = string.Empty;
 }
 
+public class MarkFixedRequestDto {
+    [Required(ErrorMessage = "is required")]
+    [MaxLength(30, ErrorMessage = "must be at most 30 characters")]
+    public string FixedInVersion { get; set; } = string.Empty;
+
+    [Required(ErrorMessage = "is required")]
+    [Url(ErrorMessage = "invalid URL format")]
+    [MaxLength(1000, ErrorMessage = "must be at most 1000 characters")]
+    public string FixLink { get; set; } = string.Empty;
+
+    [MaxLength(2000, ErrorMessage = "must be at most 2000 characters")]
+    public string? Note { get; set; }
+}
+
 public class TicketFilterRequestDto {
     [Required(ErrorMessage = "is required")]
     [FromQuery(Name = "project_id")]
