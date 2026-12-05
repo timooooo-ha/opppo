@@ -73,6 +73,14 @@ public class MarkFixedRequestDto {
     public string? Note { get; set; }
 }
 
+public class VerifyTicketRequestDto {
+    [Required(ErrorMessage = "is required")]
+    public bool? IsApprooved { get; set; }
+
+    [MaxLength(2000, ErrorMessage = "must be at most 2000 characters")]
+    public string? ReturnReason { get; set; }
+}
+
 public class TicketFilterRequestDto {
     [Required(ErrorMessage = "is required")]
     [FromQuery(Name = "project_id")]
