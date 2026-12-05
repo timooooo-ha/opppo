@@ -793,7 +793,7 @@ public class TicketService : ITicketService {
             else {
                 _notificationWriter.Add(
                     recipientId: ticket.AssigneeId!.Value,
-                    eventType: EventType.TICKET_CLOSED,
+                    eventType: EventType.TICKET_RETURNED,
                     text: $"Тикет BUG-{ticket.Number} возвращен на доработку: {ticket.Title}",
                     createdAt: now,
                     ticketId: ticket.Id
