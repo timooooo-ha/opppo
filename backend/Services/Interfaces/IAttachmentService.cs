@@ -1,0 +1,11 @@
+using WebApiApp.Models;
+
+namespace WebApiApp.Services;
+
+public interface IAttachmentService {
+    Task<AttachmentResponseDto> UploadTemporaryAsync(
+        UploadAttachmentRequestDto request,
+        Guid actorId,
+        CancellationToken cancellationToken
+    );
+}
