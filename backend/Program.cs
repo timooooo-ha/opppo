@@ -30,6 +30,7 @@ public class Program {
         builder.Services.AddScoped<IProjectMemberService, ProjectMemberService>();
         builder.Services.AddScoped<TicketNumberGenerator>();
         builder.Services.AddScoped<ITicketService, TicketService>();
+        builder.Services.AddScoped<INotificationService, NotificationService>();
         builder.Services.AddScoped<DatabaseInitializer>();
 
         var jwtSecretKey = builder.Configuration["Jwt:SecretKey"]
