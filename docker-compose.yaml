@@ -14,21 +14,50 @@ services:
     volumes:
       - postgres_data:/var/lib/postgresql/data
   
-  minio:
-    image: quay.io/minio/minio:latest
-    container_name: opppo_minio
+  rustfs:
+    image: rustfs/rustfs:1.0.7
+    container_name: opppo_rustfs
     restart: unless-stopped
-    command: server /data --console-address ":9001"
+    depends_on:
+      rustfs-volume-init:
+        condition: service_completed_successfully
+    security_opt:
+      - "no-new-privileges:true"    
     environment:
-      MINIO_ROOT_USER: ${MINIO_ROOT_USER}
-      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD}
+      RUSTFS_VOLUMES: /data
+      RUSTFS_ADDRESS: 0.0.0.0:9000
+      RUSTFS_CONSOLE_ADDRESS: 0.0.0.0:9001
+      RUSTFS_CONSOLE_ENABLE: "true"
+      RUSTFS_ACCESS_KEY: ${RUSTFS_ACCESS_KEY}
+      RUSTFS_SECRET_KEY: ${RUSTFS_SECRET_KEY}
+      RUSTFS_OBS_LOGGER_LEVEL: info
+      RUSTFS_OBS_LOG_DIRECTORY: /logs
     ports:
       - "127.0.0.1:9000:9000"
       - "127.0.0.1:9001:9001"
     volumes:
-      - minio_data:/data
+      - rustfs_data:/data
+      - rustfs_logs:/logs
+  rustfs-volume-init:
+    image: alpine:3.24
+    network_mode: none
+    volumes:
+      - rustfs_data:/data
+      - rustfs_logs:/logs
+    command: >
+      sh -ec '
+        for dir in /data /logs; do
+          if [ "$$(stat -c %u:%g "$$dir")" != "10001:10001" ]; then
+            chown -R 10001:10001 "$$dir"
+          fi
+        done
+        echo "Volume permissions ready"
+      '
+    restart: "no"
 volumes:
   postgres_data:
     name: opppo_postgres_data
-  minio_data:
-    name: opppo_minio_data
+  rustfs_data:
+    name: opppo_rustfs_data
+  rustfs_logs:
+    name: opppo_rustfs_logs
