@@ -61,4 +61,11 @@ public interface ITicketService {
         Guid actorId,
         CancellationToken cancellationToken
     );
+
+    Task<CommentResponseDto> AddCommentAsync(
+        Guid ticketId,
+        AddCommentRequestDto request,
+        Guid actorId,
+        CancellationToken cancellationToken
+    );
 }

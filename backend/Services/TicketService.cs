@@ -947,6 +947,85 @@ public class TicketService : ITicketService {
 
     }
 
+    public async Task<CommentResponseDto> AddCommentAsync(
+        Guid ticketId,
+        AddCommentRequestDto request,
+        Guid actorId,
+        CancellationToken cancellationToken
+    ) {
+        var ticket = await _context.Tickets
+            .SingleOrDefaultAsync(
+                ticket => ticket.Id == ticketId,
+                cancellationToken);
+
+        if (ticket is null) {
+            throw new TicketNotFoundException();
+        }
+
+        await _projectAccessService.EnsureMemberAsync(
+            actorId,
+            ticket.ProjectId,
+            cancellationToken
+        );
+
+        var text = NormalizeRequired(request.Text, "text");
+
+        var authorFullName = await _context.Users
+            .AsNoTracking()
+            .Where(user => user.Id == actorId)
+            .Select(user => user.FullName)
+            .SingleAsync(cancellationToken);
+
+        var now = DateTime.UtcNow;
+
+        await using var transaction = await _context.Database.BeginTransactionAsync(cancellationToken);
+
+        var comment = new CommentEntity {
+            Ticket = ticket,
+            AuthorId = actorId,
+            Text = text,
+            Kind = CommentKind.USER,
+            CreatedAt = now
+        };
+
+
+        _context.Comments.Add(comment);
+
+        var recipientIds = new List<Guid> {
+            ticket.AuthorId
+        };
+
+        if (ticket.AssigneeId.HasValue) {
+            recipientIds.Add(ticket.AssigneeId.Value);
+        }
+
+        foreach (var recipientId in recipientIds
+            .Where(recipientId => recipientId != actorId)
+            .Distinct()) {
+            _notificationWriter.Add(
+                recipientId: recipientId,
+                eventType: EventType.COMMENT_ADDED,
+                text: $"Новый комментарий к тикету BUG-{ticket.Number}",
+                createdAt: now,
+                ticketId: ticket.Id
+            );
+        }
+
+        await _context.SaveChangesAsync(cancellationToken);
+        await transaction.CommitAsync(cancellationToken);
+
+        return new CommentResponseDto {
+            Id = comment.Id,
+            TicketId = comment.TicketId,
+            AuthorId = comment.AuthorId,
+            AuthorFullName = authorFullName,
+            Text = comment.Text,
+            Kind = comment.Kind,
+            CreatedAt = comment.CreatedAt
+        };
+    }
+
+
     public async Task<TicketListResponseDto> GetListAsync(
         TicketFilterRequestDto filter,
         Guid actorId,
