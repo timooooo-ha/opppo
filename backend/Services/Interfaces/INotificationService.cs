@@ -7,4 +7,10 @@ public interface INotificationService {
         Guid actorId,
         CancellationToken cancellationToken
     );
+
+    Task MarkReadAsync(
+        Guid actorId,
+        MarkReadRequestDto request,
+        CancellationToken cancellationToken
+    );
 }

@@ -33,4 +33,21 @@ public class NotificationController : ControllerBase {
         return Ok(response);
     }
 
+    [HttpPost("mark-read")]
+    public async Task<ActionResult> MarkRead(
+        [FromBody] MarkReadRequestDto request,
+        CancellationToken cancellationToken
+    ) {
+        if (!Guid.TryParse(User.FindFirstValue("sub"), out var actorId)) {
+            return Unauthorized();
+        }
+
+        await _notificationService.MarkReadAsync(
+            actorId,
+            request,
+            cancellationToken
+        );
+
+        return NoContent();
+    }
 }

@@ -34,4 +34,28 @@ public class NotificationService : INotificationService {
             })
             .ToListAsync(cancellationToken);
     }
+
+    public async Task MarkReadAsync(
+        Guid actorId,
+        MarkReadRequestDto request,
+        CancellationToken cancellationToken
+    ) {
+        var ids = request.Ids
+            .Distinct()
+            .ToList();
+
+        var notifications = await _context.Notifications
+            .Where(notification =>
+                notification.RecipientId == actorId &&
+                ids.Contains(notification.Id))
+            .ToListAsync(cancellationToken);
+
+        foreach (var notification in notifications) {
+            if (!notification.IsRead) {
+                notification.IsRead = true;
+            }
+        }
+
+        await _context.SaveChangesAsync(cancellationToken);
+    }
 }
