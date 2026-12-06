@@ -92,6 +92,12 @@ public class RejectTicketRequestDto {
     public string Comment { get; set; } = string.Empty;
 }
 
+public class AddCommentRequestDto {
+    [Required(ErrorMessage = "is required")]
+    [MaxLength(2000, ErrorMessage = "must be at most 2000 characters")]
+    public string Text { get; set; } = string.Empty;
+}
+
 public class TicketFilterRequestDto {
     [Required(ErrorMessage = "is required")]
     [FromQuery(Name = "project_id")]
