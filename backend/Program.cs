@@ -1,13 +1,16 @@
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using Amazon.S3;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
 using WebApiApp.Data;
 using WebApiApp.Data.Entities;
+using WebApiApp.Infrastructure;
 using WebApiApp.Services;
 
 namespace WebApiApp;
@@ -25,13 +28,37 @@ public class Program {
         builder.Services.AddScoped<ProjectAccessService>();
         builder.Services.AddScoped<UserAccountService>();
         builder.Services.AddScoped<INotificationWriter, NotificationWriter>();
+
         builder.Services.AddScoped<IAuthService, AuthService>();
         builder.Services.AddScoped<IProjectService, ProjectService>();
         builder.Services.AddScoped<IProjectMemberService, ProjectMemberService>();
         builder.Services.AddScoped<TicketNumberGenerator>();
         builder.Services.AddScoped<ITicketService, TicketService>();
         builder.Services.AddScoped<INotificationService, NotificationService>();
+
         builder.Services.AddScoped<DatabaseInitializer>();
+
+        builder.Services.Configure<S3Options>(
+            builder.Configuration.GetSection("S3")
+        );
+        builder.Services.AddSingleton<IAmazonS3>(serviceProvider => {
+            var options = serviceProvider
+                .GetRequiredService<IOptions<S3Options>>()
+                .Value;
+
+            var config = new AmazonS3Config {
+                ServiceURL = options.ServiceUrl,
+                ForcePathStyle = true,
+                AuthenticationRegion = options.Region
+            };
+
+            return new AmazonS3Client(
+                options.AccessKey,
+                options.SecretKey,
+                config
+            );
+        });
+        builder.Services.AddSingleton<IFileStorage, S3FileStorage>();
 
         var jwtSecretKey = builder.Configuration["Jwt:SecretKey"]
             ?? throw new InvalidOperationException("Jwt:SecretKey is not configured");
