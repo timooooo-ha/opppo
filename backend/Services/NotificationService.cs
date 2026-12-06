@@ -20,7 +20,8 @@ public class NotificationService : INotificationService {
         return await _context.Notifications
             .AsNoTracking()
             .Where(notification => notification.RecipientId == actorId)
-            .OrderByDescending(notification => notification.CreatedAt)
+            .OrderBy(notification => notification.IsRead)
+            .ThenByDescending(notification => notification.CreatedAt)
             .ThenByDescending(notification => notification.Id)
             .Select(notification => new NotificationResponseDto {
                 Id = notification.Id,
