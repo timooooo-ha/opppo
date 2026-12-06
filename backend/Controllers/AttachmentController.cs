@@ -20,7 +20,7 @@ public class AttachmentController : ControllerBase {
     [HttpPost]
     [Consumes("multipart/form-data")]
     public async Task<ActionResult<AttachmentResponseDto>> Upload(
-        [FromBody] UploadAttachmentRequestDto request,
+        [FromForm] UploadAttachmentRequestDto request,
         CancellationToken cancellationToken
     ) {
         if (!Guid.TryParse(User.FindFirstValue("sub"), out var actorId)) {
