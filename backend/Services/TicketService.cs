@@ -932,7 +932,7 @@ public class TicketService : ITicketService {
             if (ticket.AssigneeId.HasValue && ticket.AssigneeId.Value != ticket.AuthorId) {
                 _notificationWriter.Add(
                     recipientId: ticket.AssigneeId.Value,
-                    eventType: EventType.TICKET_ASSIGNED,
+                    eventType: EventType.TICKET_REJECTED,
                     text: $"Тикет BUG-{ticket.Number} отклонен: {ticket.Title}",
                     createdAt: now,
                     ticketId: ticket.Id
@@ -1005,7 +1005,7 @@ public class TicketService : ITicketService {
             _notificationWriter.Add(
                 recipientId: recipientId,
                 eventType: EventType.COMMENT_ADDED,
-                text: $"Новый комментарий к тикету BUG-{ticket.Number}",
+                text: $"Новый комментарий к тикету BUG-{ticket.Number}: {ticket.Title}",
                 createdAt: now,
                 ticketId: ticket.Id
             );
