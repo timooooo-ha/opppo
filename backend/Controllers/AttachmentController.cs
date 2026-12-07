@@ -73,4 +73,34 @@ public class AttachmentController : ControllerBase {
         }
 
     }
+
+    [HttpDelete("{id:guid}")]
+    public async Task<IActionResult> Delete(
+       [FromRoute] Guid id,
+       CancellationToken cancellationToken
+   ) {
+        if (!Guid.TryParse(User.FindFirstValue("sub"), out var actorId)) {
+            return Unauthorized();
+        }
+
+        try {
+            await _attachmentService.DeleteTemporaryAsync(
+                id,
+                actorId,
+                cancellationToken
+            );
+
+            return NoContent();
+        }
+        catch (AttachmentNotFoundException) {
+            return NotFound();
+        }
+        catch (AttachmentAccessDeniedException) {
+            return Forbid();
+        }
+        catch (AttachmentConflictException exception) {
+            return Conflict(exception.Errors);
+        }
+
+    }
 }

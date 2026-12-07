@@ -11,3 +11,11 @@ public class AttachmentValidationException : Exception {
 public class AttachmentNotFoundException : Exception;
 
 public class AttachmentAccessDeniedException : Exception;
+
+public class AttachmentConflictException : Exception {
+    public Dictionary<string, string> Errors { get; }
+
+    public AttachmentConflictException(Dictionary<string, string> errors) {
+        Errors = errors;
+    }
+}

@@ -148,6 +148,34 @@ public class AttachmentService : IAttachmentService {
         };
     }
 
+    public async Task DeleteTemporaryAsync(
+        Guid attachmentId,
+        Guid actorId,
+        CancellationToken cancellationToken
+    ) {
+        var attachment = await _context.Attachments
+            .SingleOrDefaultAsync(
+                item => item.Id == attachmentId,
+                cancellationToken);
+
+        if (attachment is null) {
+            throw new AttachmentNotFoundException();
+        }
+
+        if (attachment.TicketId is not null) {
+            throw new AttachmentConflictException(new Dictionary<string, string> {
+                ["attachment"] = "attached file cannot be deleted"
+            });
+        }
+
+        await _fileStorage.DeleteAsync(
+            attachment.StorageKey,
+            cancellationToken
+        );
+
+        _context.Attachments.Remove(attachment);
+        await _context.SaveChangesAsync(cancellationToken);
+    }
 
     private static string ValidateFile(IFormFile? file) {
         if (file is null) {
