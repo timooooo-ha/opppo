@@ -132,7 +132,7 @@ function showSavedToast() {
     }
 }
 
-function logOut() {
+function logout() {
     localStorage.removeItem("token");
     localStorage.removeItem("user");
     localStorage.removeItem("projectId");
@@ -142,7 +142,7 @@ function logOut() {
 
 function handleError(error) {
     if (error.status === 401) {
-        logOut();
+        logout();
     } else if (error.status === 403) {
         showToast("Недостаточно прав", "error");
     } else if (error.status === 404) {
@@ -212,7 +212,7 @@ function renderHeader(user, projects, project, active) {
     }
 
     renderProjectMenu(projects, project);
-    document.getElementById("logout-btn").addEventListener("click", logOut);
+    document.getElementById("logout-btn").addEventListener("click", logout);
 }
 
 async function updateNotifications() {
@@ -249,7 +249,7 @@ async function initPage(active) {
         projects = await apiRequest("GET", "/projects/my");
     } catch (error) {
         if (error.status === 401) {
-            logOut();
+            logout();
             return null;
         }
 
