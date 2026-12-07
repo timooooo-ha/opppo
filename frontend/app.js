@@ -24,7 +24,7 @@ const roleNames = {
 const rejectReasonNames = {
     DUPLICATE: "Дубликат",
     NOT_A_BUG: "Не баг",
-    CANNOT_REPRODUSE: "Не воспроизводится",
+    CANNOT_REPRODUCE: "Не воспроизводится",
     OTHER: "Другое"
 };
 
