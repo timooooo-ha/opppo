@@ -162,6 +162,10 @@ public class AttachmentService : IAttachmentService {
             throw new AttachmentNotFoundException();
         }
 
+        if (attachment.UploadedById != actorId) {
+            throw new AttachmentAccessDeniedException();
+        }
+
         if (attachment.TicketId is not null) {
             throw new AttachmentConflictException(new Dictionary<string, string> {
                 ["attachment"] = "attached file cannot be deleted"
