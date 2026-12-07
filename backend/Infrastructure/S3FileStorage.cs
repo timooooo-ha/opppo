@@ -18,7 +18,7 @@ public class S3FileStorage : IFileStorage {
         _bucket = options.Value.Bucket;
     }
 
-    public async Task<StoredFile> UpoadAsync(
+    public async Task<StoredFile> UploadAsync(
         string storageKey,
         Stream content,
         string contentType,

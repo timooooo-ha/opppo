@@ -24,17 +24,20 @@ public class AttachmentService : IAttachmentService {
 
     private readonly AppDbContext _context;
     private readonly IFileStorage _fileStorage;
+    private readonly ProjectAccessService _projectAccessService;
     private readonly ILogger<AttachmentService> _logger;
 
     public AttachmentService(
         AppDbContext context,
         IFileStorage fileStorage,
+        ProjectAccessService projectAccessService,
         ILogger<AttachmentService> logger
 
     ) {
         _context = context;
         _fileStorage = fileStorage;
         _logger = logger;
+        _projectAccessService = projectAccessService;
     }
 
     public async Task<AttachmentResponseDto> UploadTemporaryAsync(
@@ -68,7 +71,7 @@ public class AttachmentService : IAttachmentService {
         try {
             await using var content = file.OpenReadStream();
 
-            var storedFile = await _fileStorage.UpoadAsync(
+            var storedFile = await _fileStorage.UploadAsync(
                 storageKey,
                 content,
                 mimeType,
@@ -103,6 +106,48 @@ public class AttachmentService : IAttachmentService {
 
         return MapToResponse(attachment);
     }
+
+    public async Task<DownloadedFile> DownloadAsync(
+        Guid attachmentId,
+        Guid actorId,
+        CancellationToken cancellationToken
+    ) {
+        var attachment = await _context.Attachments
+            .AsNoTracking()
+            .Include(item => item.Ticket)
+            .SingleOrDefaultAsync(
+                item => item.Id == attachmentId,
+                cancellationToken);
+
+        if (attachment is null) {
+            throw new AttachmentNotFoundException();
+        }
+
+        if (attachment.TicketId is null) {
+            if (attachment.UploadedById != actorId) {
+                throw new AttachmentAccessDeniedException();
+            }
+        }
+        else {
+            await _projectAccessService.EnsureMemberAsync(
+                actorId,
+                attachment.Ticket!.ProjectId,
+                cancellationToken
+            );
+        }
+
+        var content = await _fileStorage.OpenReadAsync(
+            attachment.StorageKey,
+            cancellationToken
+        );
+
+        return new DownloadedFile {
+            Content = content,
+            ContentType = attachment.MimeType,
+            FileName = attachment.FileName
+        };
+    }
+
 
     private static string ValidateFile(IFormFile? file) {
         if (file is null) {

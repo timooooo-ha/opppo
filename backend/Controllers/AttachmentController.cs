@@ -40,4 +40,37 @@ public class AttachmentController : ControllerBase {
             return BadRequest(exception.Errors);
         }
     }
+
+    [HttpGet("{id:guid}")]
+    public async Task<IActionResult> Download(
+        [FromRoute] Guid id,
+        CancellationToken cancellationToken
+    ) {
+        if (!Guid.TryParse(User.FindFirstValue("sub"), out var actorId)) {
+            return Unauthorized();
+        }
+
+        try {
+            var file = await _attachmentService.DownloadAsync(
+                id,
+                actorId,
+                cancellationToken
+            );
+
+            return File(file.Content, file.ContentType, file.FileName);
+        }
+        catch (AttachmentNotFoundException) {
+            return NotFound();
+        }
+        catch (AttachmentAccessDeniedException) {
+            return Forbid();
+        }
+        catch (ProjectNotFoundException) {
+            return NotFound();
+        }
+        catch (ProjectAccessDeniedException) {
+            return Forbid();
+        }
+
+    }
 }

@@ -8,4 +8,9 @@ public interface IAttachmentService {
         Guid actorId,
         CancellationToken cancellationToken
     );
+    Task<DownloadedFile> DownloadAsync(
+        Guid attachmentId,
+        Guid actorId,
+        CancellationToken cancellationToken
+    );
 }

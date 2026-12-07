@@ -3,7 +3,7 @@ using WebApiApp.Models;
 namespace WebApiApp.Services;
 
 public interface IFileStorage {
-    Task<StoredFile> UpoadAsync(
+    Task<StoredFile> UploadAsync(
         string storageKey,
         Stream content,
         string contentType,

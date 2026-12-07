@@ -7,3 +7,7 @@ public class AttachmentValidationException : Exception {
         Errors = errors;
     }
 }
+
+public class AttachmentNotFoundException : Exception;
+
+public class AttachmentAccessDeniedException : Exception;
