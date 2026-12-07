@@ -11,12 +11,6 @@ const roleRow = document.getElementById("role-row");
 const roleLabel = document.getElementById("role-label");
 const roleValue = document.getElementById("role-value");
 
-const roleNames = {
-    LEAD: "Тимлид",
-    DEVELOPER: "Разработчик",
-    TESTER: "Тестировщик"
-};
-
 const user = JSON.parse(localStorage.getItem("user"));
 
 function updateButton() {
@@ -100,7 +94,7 @@ passwordForm.addEventListener("submit", async (event) => {
         if (error.status === 400) {
             passwordError.textContent = "Пароль должен отличаться от временного";
         } else {
-            passwordError.textContent = "Сервер недоступен, попробуйте позже"
+            passwordError.textContent = "Сервер недоступен, попробуйте позже";
         }
 
         passwordError.hidden = false;
