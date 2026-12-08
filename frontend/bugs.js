@@ -101,24 +101,78 @@ function renderTicket(ticket) {
     list.append(card);
 }
 
-    function plural(count, one, few, many) {
-        const lastTwo = count % 100;
-        const last = count % 10;
+function plural(count, one, few, many) {
+    const lastTwo = count % 100;
+    const last = count % 10;
 
-        if (lastTwo >= 11 && lastTwo <= 14) {
-            return many;
-        }
-
-        if (last === 1) {
-            return one;
-        }
-
-        if (last >= 2 && last <= 4) {
-            return few;
-        }
-
+    if (lastTwo >= 11 && lastTwo <= 14) {
         return many;
     }
+
+    if (last === 1) {
+        return one;
+    }
+
+    if (last >= 2 && last <= 4) {
+        return few;
+    }
+
+    return many;
+}
+
+function showSkeletons() {
+    list.replaceChildren();
+
+    for (let i = 0; i < 3; i++) {
+        const skeleton = document.createElement("div");
+
+        skeleton.className = "ticket-skeleton";
+        list.append(skeleton);
+    }
+}
+
+async function loadTickets() {
+    const requestId = ++lastRequest;
+
+    showSkeletons();
+    emptyBlock.hidden = true;
+    errorBlock.hidden = true;
+    pager.hidden = true;
+
+    try {
+        const result = await apiRequest("GET", buildQuery());
+        const total = result.total_count;
+        const pages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+        const word = plural(total, "баг", "бага", "багов");
+
+        if (requestId !== lastRequest) {
+            return;
+        }
+
+        list.replaceChildren();
+        countText.textContent = "Найдено " + total + " " + word;
+        result.items.forEach(renderTicket);
+        emptyBlock.hidden = result.items.length > 0;
+        pager.hidden = result.items.length === 0;
+        pageInfo.textContent = page + " из " + pages;
+        prevButton.disabled = page <= 1;
+        nextButton.disabled = page >= pages;
+    } catch (error) {
+        if (requestId !== lastRequest) {
+            return;
+        }
+
+        list.replaceChildren();
+
+        if (error.status === 401) {
+            handleError(error);
+        } else {
+            errorBlock.hidden = false;
+        }
+    }
+}
+
+
 
 async function start() {
     app = await initPage("bugs");
@@ -126,6 +180,7 @@ async function start() {
     fillSelect(statusSelect, statusNames);
     fillSelect(prioritySelect, priorityNames);
     filters = getDefaultFilters();
+    loadTickets();
 }
 
 start();
