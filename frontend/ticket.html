@@ -21,7 +21,28 @@
             <h1 class="page-title">Карточка бага</h1>
         </div>
         <div class="columns" id="ticket" hidden="hidden">
-            <div class="columns-main"></div>
+            <div class="columns-main">
+                <section class="panel ticket-panel ticket-return" id="return-note" hidden="hidden">
+                    <h2 class="panel-title">Причина возврата</h2>
+                    <p class="ticket-text" id="return-text"></p>
+                </section>
+                <section class="panel ticket-panel">
+                    <h2 class="panel-title">Информация о баге</h2>
+                    <p class="ticket-heading" id="ticket-title"></p>
+                    <p class="ticket-meta" id="ticket-place"></p>
+                    <div class="ticket-badges">
+                        <span class="badge" id="ticket-status"></span>
+                        <span class="priority" id="ticket-priority"></span>
+                    </div>
+                    <p class="ticket-meta" id="ticket-people"></p>
+                    <hr class="ticket-divider">
+                    <p class="ticket-label">Описание</p>
+                    <p class="ticket-text" id="ticket-description"></p>
+                    <p class="ticket-label">Шаги воспроизведения</p>
+                    <p class="ticket-text" id="ticket-steps"></p>
+                </section>
+
+            </div>
             <div class="columns-side"></div>
         </div>
         <div class="panel ticket-state" id="not-found" hidden="hidden"></div>
