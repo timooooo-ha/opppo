@@ -37,6 +37,8 @@ public class Program {
         builder.Services.AddScoped<INotificationService, NotificationService>();
         builder.Services.AddScoped<IAttachmentService, AttachmentService>();
 
+        builder.Services.AddHostedService<AttachmentCleanupService>();
+
         builder.Services.AddScoped<DatabaseInitializer>();
 
         builder.Services.Configure<S3Options>(
