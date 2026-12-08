@@ -44,8 +44,17 @@ function renderProject(project) {
     projectGrid.append(card)
 }
 
-projectCount.textContent = "ПО: " + demo.length;
+function renderProject(items) {
+    if (!Array.isArray(items)) {
+        throw new Error("Ожидался массив по");
+    }
 
-renderProject(demo[0]);
+    projectGrid.replaceChildren();
+    projectMessage.hidden = false;
+    projectCount.textContent = "ПО: " + demo.length;
+    projectEmpty.hidden = items.length !== 0;
 
+    items.forEach(renderProject);
+}
 
+renderProjects(demo);
