@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Карточка бага - Трекер багов</title>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@200..800&display=swap">
+    <link rel="stylesheet" href="tokens.css">
+    <link rel="stylesheet" href="components.css">
+    <link rel="stylesheet" href="ticket.css">
+</head>
+<body>
+    <div id="app-header"></div>
+    <main class="page">
+        <div class="ticket-head">
+            <a href="bugs.html" class="btn btn-secondary">
+                <span class="icon icon-arrow-left"></span>
+                Назад к списку багов
+            </a>
+            <p class="breadcrumbs" id="breadcrumbs">Список багов</p>
+            <h1 class="page-title">Карточка бага</h1>
+        </div>
+        <div class="columns" id="ticket" hidden="hidden">
+            <div class="columns-main">
+                <section class="panel ticket-panel ticket-return" id="return-note" hidden="hidden">
+                    <h2 class="panel-title">Причина возврата</h2>
+                    <p class="ticket-text" id="return-text"></p>
+                </section>
+                <section class="panel ticket-panel">
+                    <h2 class="panel-title">Информация о баге</h2>
+                    <p class="ticket-heading" id="ticket-title"></p>
+                    <p class="ticket-meta" id="ticket-place"></p>
+                    <div class="ticket-badges">
+                        <span class="badge" id="ticket-status"></span>
+                        <span class="priority" id="ticket-priority"></span>
+                    </div>
+                    <p class="ticket-meta" id="ticket-people"></p>
+                    <hr class="ticket-divider">
+                    <p class="ticket-label">Описание</p>
+                    <p class="ticket-text" id="ticket-description"></p>
+                    <p class="ticket-label">Шаги воспроизведения</p>
+                    <p class="ticket-text" id="ticket-steps"></p>
+                </section>
+
+            </div>
+            <div class="columns-side"></div>
+        </div>
+        <div class="panel ticket-state" id="not-found" hidden="hidden"></div>
+        <div class="panel ticket-state" id="load-error" hidden="hidden"></div>
+    </main>
+    <template id="comment-template"></template>
+    <template id="history-template"></template>
+    <template id="plan-template"></template>
+    <script src="api.js"></script>
+    <script src="app.js"></script>
+    <script src="ticket.js"></script>
+</body>
+</html>
