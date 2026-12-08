@@ -11,7 +11,7 @@
 </head>
 <body>
     <header class="topbar">
-        <a сlass="logo" href="">
+        <a сlass="logo" href="bugs.html">
             <span class="logo-mark"><span class="icon icon-alert"></span></span>
             Трекер багов
         </a>
@@ -37,10 +37,10 @@
     <nav class="navbar">
         <span>Тимлид</span>
         <span class="navbar-divider"></span>
-        <a class="navbar-link">Список багов</a>
-        <a class="navbar-link navbar-link-active">По и модуль</a>
-        <a class="navbar-link">Уведомление</a>
-        <a class="navbar-aside">Сменить пароль</a>
+        <a class="navbar-link" href="bugs.html">Список багов</a>
+        <a class="navbar-link navbar-link-active" href="projects.html">По и модуль</a>
+        <a class="navbar-link" href="">Уведомление</a>
+        <a class="navbar-aside" href="password.html">Сменить пароль</a>
     </nav>
     <main class="page">
         <p class="breadcrumbs">Рабочая область / ПО и модуль</p>
@@ -48,7 +48,7 @@
         <p class="page-subtitle">ПО, в которых вы участвуете. Роль задаётся отдельно в каждом ПО.</p>
         <div class="project-toolbar">
             <p class="project-count" id="project-count"></p>
-            <a class="btn btn-primary">
+            <a class="btn btn-primary" href="project-form.html">
                 <span class="icon icon-plus"></span>
                 Добавить ПО
             </a>
@@ -57,7 +57,7 @@
         <div class="empty" id="project-empty" hidden>
             <span class="icon icon-folder"></span>
             <p class="empty-title">Нет ни одного ПО</p>
-            <p class="empty-text">Зарегистрирруйте новое ПО</p>
+            <p class="empty-text">Зарегистрируйте новое ПО</p>
         </div>
         <div class="project-grid" id="project-grid"></div>
     </main>
@@ -67,8 +67,8 @@
                 <h2 class="panel-title project-card-name"></h2>
                 <span class="chip chip-selected project-card-role"></span>
             </div>
-            <p class="project-card-repo">какое то репо</p>
-            <p class="project-card-description">инфа про модули</p>
+            <p class="project-card-repo"></p>
+            <p class="project-card-description"></p>
             <a class="btn btn-secondary project-card-open">Открыть ПО</a>
         </section>
     </template>
