@@ -172,7 +172,73 @@ async function loadTickets() {
     }
 }
 
+function syncControls() {
+    // searchInput.value = filters.search;
+    if (searchInput.value.trim() !== filters.search) {
+        searchInput.value = filters.search;
+    }
+    statusSelect.value = filters.status;
+    prioritySelect.value = filters.priority;
+    moduleSelect.value = filters.module_id;
+    chipMine.classList.toggle("chip-selected", filters.assignee_id !== "");
+    chipNew.classList.toggle("chip-selected", filters.status === "NEW");
+}
 
+function applyFilters() {
+    page = 1;
+    syncControls();
+    loadTickets();
+}
+
+function resetFilters() {
+    filters = getDefaultFilters();
+    applyFilters();
+}
+
+searchInput.addEventListener("input", () => {
+    clearTimeout(searchTimer);
+    searchTimer = setTimeout(() => {
+        filters.search = searchInput.value.trim();
+        applyFilters();
+    }, 500);
+});
+
+searchInput.addEventListener("keydown", (event) => {
+    if (event.key === "Enter") {
+        clearTimeout(searchTimer);
+        filters.search = searchInput.value.trim();
+        applyFilters();
+    }
+});
+
+statusSelect.addEventListener("change", () => {
+    filters.status = statusSelect.value;
+    applyFilters();
+});
+
+prioritySelect.addEventListener("change", () => {
+    filters.priority = prioritySelect.value;
+    applyFilters();
+});
+
+moduleSelect.addEventListener("change", () => {
+    filters.module_id = moduleSelect.value;
+    applyFilters();
+});
+
+chipMine.addEventListener("click", () => {
+    filters.assignee_id = filters.assignee_id ? "" : app.user.id;
+    applyFilters();
+});
+
+chipNew.addEventListener("click", () => {
+    filters.status = filters.status === "NEW" ? "" : "NEW";
+    applyFilters();
+});
+
+resetButton.addEventListener("click", resetFilters);
+emptyReset.addEventListener("click", resetFilters);
+retryButton.addEventListener("click", loadTickets);
 
 async function start() {
     app = await initPage("bugs");
