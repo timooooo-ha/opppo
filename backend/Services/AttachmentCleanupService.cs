@@ -20,7 +20,7 @@ public class AttachmentCleanupService : BackgroundService {
         while (!stoppingToken.IsCancellationRequested) {
             try {
                 await CleanupExpiredAsync(
-                    DateTime.Now,
+                    DateTime.UtcNow,
                     stoppingToken
                 );
             }
