@@ -54,16 +54,70 @@
                 </a>
             
         </div>
+
+        <div class="bugs-list" id="list">
+
+        </div>
+        <div class="panel bugs-empty" id="empty" hidden="hidden">
+            <div class="empty">
+                <span class="empty-icon"><span class="icon icon-search"></span></span>
+                <p class="empty-title">Баги не найдены</p>
+                <p class="empty-text">Измените фильтры или сбросьте их</p>
+            </div>
+            <button class="btn btn-secondary" type="button" id="empty-reset">
+                Сбросить фильтры
+            </button>
         </div>
 
-        
-        <div class="panel bugs-empty bugs-no-projects" id="no-projects" hidden="hidden">
+        <div class="bugs-error" id="error" hidden="hidden">
+            <p>Не удалось загрузить список</p>
+            <button class="btn btn-secondary" type="button" id="retry-btn">
+                Повторить
+            </button>
+        </div>
 
+        <div class="bugs-pager" id="pager" hidden="hidden">
+            <button class="btn btn-secondary" type="button" id="prev-btn">Назад</button>
+            <p class="bugs-page" id="page-info"></p>
+            <button class="btn btn-secondary" type="button" id="next-btn">Далее</button>
+        </div>
+
+
+
+        </div>
+
+
+        <div class="panel bugs-empty bugs-no-projects" id="no-projects" hidden="hidden">
+            <div class="empty">
+                <span class="empty-icon"><span class="icon icon-folder"></span></span>
+                <p class="empty-title">Вы пока не добавлены ни в одно ПО</p>
+                <p class="empty-text">Обратитесь к тимлиду или зарегистрируйте своё ПО</p>
+            </div>
+            <a href="project-form.html" class="btn btn-primary">
+                <span class="icon icon-plus"></span>
+                Добавить ПО
+            </a>
         </div>
         
     </main>
 
-    <template id="ticket-card"></template>
+    <template id="ticket-card">
+        <section class="ticket">
+            <div class="ticket-info">
+                <p class="ticket-meta"></p>
+                <h2 class="ticket-title"></h2>
+                <div class="ticket-badges">
+                    <span class="badge"></span>
+                    <span class="priority"></span>
+                </div>
+                <div class="ticket-people">
+                    <span class="ticket-assignee"></span>
+                    <span class="ticket-deadline"></span>
+                </div>
+            </div>
+            <a href="" class="btn btn-secondary ticket-open">Открыть</a>
+        </section>
+    </template>
     <script src="api.js"></script>
     <script src="app.js"></script>
     <script src="bugs.js"></script>
