@@ -31,12 +31,48 @@ let searchTimer = null;
 let lastRequest = 0;
 
 
+function getDefaultFilters() {
+    return {
+        search: "",
+        status: "",
+        priority: "",
+        module_id: "",
+        assignee_id: app.role === "DEVELOPER" ? app.user.id : ""
+    };
+}
+
+function fillSelect(select, names) {
+    select.append(new Option("Все",""));
+
+    Object.keys(names).forEach((code) => {
+        select.append(new Option(names[code], code));
+    });
+}
+
+function buildQuery() {
+    const params = new URLSearchParams();
+
+    params.set("project_id", app.project.id);
+    params.set("page", page);
+    params.set("page_size", PAGE_SIZE);
+
+    Object.keys(filters).forEach((key) => {
+        if (filters[key]) {
+            params.set(key, filters[key]);
+        }
+    });
+
+    return "/tickets?" + params.toString();
+}
 
 
 
 async function start() {
     app = await initPage("bugs");
     content.hidden = false;
+    fillSelect(statusSelect, statusNames);
+    fillSelect(prioritySelect, priorityNames);
+    filters = getDefaultFilters();
 }
 
 start();
