@@ -240,13 +240,52 @@ resetButton.addEventListener("click", resetFilters);
 emptyReset.addEventListener("click", resetFilters);
 retryButton.addEventListener("click", loadTickets);
 
+prevButton.addEventListener("click", () => {
+    page--;
+    loadTickets();
+});
+
+nextButton.addEventListener("click", () => {
+    page++;
+    loadTickets();
+});
+
+async function loadModules() {
+    moduleSelect.append(new Option(app.project.name + " / все модули", ""));
+
+    try {
+        const path = "/projects/" + app.project.id + "/modules";
+        const modules = await apiRequest("GET", path);
+
+        modules.forEach((module) => {
+            moduleSelect.append(new Option(app.project.name + " / " + module.name, module.id));
+        });
+    } catch (error) {
+        moduleSelect.disabled = true;
+    }
+}
+
 async function start() {
     app = await initPage("bugs");
-    content.hidden = false;
+
+    if (!app) {
+        return;
+    }
+
+    if (!app.project) {
+        noProjects.hidden = false;
+        return;
+    }
+
     fillSelect(statusSelect, statusNames);
     fillSelect(prioritySelect, priorityNames);
-    filters = getDefaultFilters();
-    loadTickets();
+    chipMine.hidden = app.role !== "DEVELOPER";
+    chipNew.hidden = app.role !== "LEAD";
+    createButton.hidden = app.role !== "TESTER";
+    content.hidden = false;
+
+    await loadModules();
+    resetFilters();
 }
 
 start();
