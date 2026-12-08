@@ -65,6 +65,41 @@ function buildQuery() {
     return "/tickets?" + params.toString();
 }
 
+function isOverdue(ticket) {
+    return new Date(ticket.deadline) < new Date() && !FINISHED_STATUSES.includes(ticket.status);
+}
+
+function renderTicket(ticket) {
+    const card = cardTemplate.content.cloneNode(true);
+    const status = card.querySelector(".badge");
+    const priority = card.querySelector(".priority");
+    const deadline = card.querySelector(".ticket-deadline");
+    const meta = ["BUG-" + ticket.number, "ПО «" + app.project.name + "»"];
+
+    if (ticket.module_name) {
+        meta.push("модуль «" + ticket.module_name + "»")
+    }
+
+    card.querySelector(".ticket-meta").textContent = meta.join(" · ");
+    card.querySelector(".ticket-title").textContent = ticket.title;
+    status.textContent = statusNames[ticket.status];
+    status.classList.add("badge-" + ticket.status.toLowerCase().replace("_","-"));
+    priority.textContent = priorityNames[ticket.priority];
+    priority.classList.add("priority-" + ticket.priority.toLowerCase());
+    card.querySelector(".ticket-assignee").textContent = "Ответственный: " + (ticket.assignee_full_name || "Не назначен");
+
+    if (!ticket.deadline) {
+        deadline.textContent = "Дедлайн: -";
+    } else if (isOverdue(ticket)) {
+        deadline.textContent = "Просрочен: " + formatDate(ticket.deadline);
+        deadline.classList.add("ticket-overdue");
+    } else {
+        deadline.textContent = "Дедлайн: " + formatDate(ticket.deadline);
+    }
+
+    card.querySelector(".ticket-open").href = "ticket.html?id=" + ticket.id;
+    list.append(card);
+}
 
 
 async function start() {
