@@ -3,132 +3,31 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Список багов — Трекер багов</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&display=swap">
-    <link rel="stylesheet" href="style-bugs.css">
+    <title>Список багов - Трекер багов</title>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@200..800&display=swap">
+    <link rel="stylesheet" href="tokens.css">
+    <link rel="stylesheet" href="components.css">
+    <link rel="stylesheet" href="bugs.css">
 </head>
 <body>
-    <header class="header">
-        <div class="logo">
-            <span class="logo-icon">!</span>
-            <span class="logo-text">Трекер багов</span>
-        </div>
-        <div class="header-right">
-            <button class="btn btn-select" type="button">
-                <span class="btn-select-label">ПО:</span> Портал
-                <span class="arrow"></span>
-            </button>
-            <button class="btn btn-bell" type="button">
-                <span class="bell-count">3</span>
-            </button>
-            <div class="user">
-                <span class="avatar">АП</span>
-                <div class="user-info">
-                    <p class="user-name">Анна Петрова</p>
-                    <p class="user-role">Тестировщик</p>
-                </div>
-            </div>
-            <button class="btn" type="button" id="logout-btn">Выйти</button>
-        </div>
-    </header>
-    <nav class="nav">
-        <div class="nav-left">
-            <span class="nav-role">Тестировщик</span>
-            <a class="nav-link nav-link-active" href="#">Список багов</a>
-            <a class="nav-link" href="#">ПО и модули</a>
-            <a class="nav-link" href="#">Уведомления</a>
-        </div>
-        <a class="link" href="#">Сменить пароль</a>
-    </nav>
+    <div id="app-header" class="header"></div>
     <main class="page">
-        <p class="breadcrumbs">Рабочая область / Список багов</p>
+        <p class="breadcrumbs">Рабочая область / список багов</p>
         <h1 class="page-title">Список багов</h1>
-        <label class="field-label" for="search">Поиск</label>
-        <input class="field" type="text" id="search" placeholder="Поиск по названию или номеру бага">
-        <div class="filters">
-            <div class="filter">
-                <label class="field-label" for="status">Статус</label>
-                <div class="select-wrap">
-                    <button class="field select" type="button" id="status">Все</button>
-                </div>
-            </div>
-            <div class="filter">
-                <label class="field-label" for="priority">Приоритет</label>
-                <div class="select-wrap">
-                    <button class="field select" type="button" id="priority">Все</button>
-                </div>
-            </div>
-            <div class="filter">
-                <label class="field-label" for="module">ПО / модуль</label>
-                <div class="select-wrap">
-                    <button class="field select" type="button" id="module">Портал / все модули</button>
-                </div>
-            </div>
+
+        <div class="bugs" id="bugs" hidden="hidden">
+
         </div>
-        <div class="chips">
-            <button class="chip" type="button">Созданные мной</button>
-            <button class="chip" type="button">Просроченные</button>
-            <a class="link" href="#">Сбросить фильтры</a>
-        </div>
-        <div class="list-head">
-            <p class="list-count">Найдено 8 багов</p>
-            <button class="btn btn-primary btn-create" type="button">
-                <span class="plus">+</span> Создать тикет
-            </button>
-        </div>
-        <div class="bug-list">
-            <article class="card bug">
-                <div class="bug-info">
-                    <p class="bug-meta">BUG-131 · ПО «Портал» · модуль «Оплата»</p>
-                    <h2 class="bug-title">Кнопка «Оплатить» не реагирует в Safari</h2>
-                    <div class="bug-tags">
-                        <span class="status status-new">Новый</span>
-                        <span class="priority priority-critical">Критический</span>
-                    </div>
-                    <p class="bug-meta">Ответственный: не назначен <span class="bug-deadline">Дедлайн: <span>-</span></span></p>
-                </div>
-                <button class="btn btn-open" type="button">Открыть</button>
-            </article>
-            <article class="card bug">
-                <div class="bug-info">
-                    <p class="bug-meta">BUG-133 · ПО «Портал» · модуль «Оплата»</p>
-                    <h2 class="bug-title">Список заказов не обновляется после оплаты</h2>
-                    <div class="bug-tags">
-                        <span class="status status-assigned">Назначен</span>
-                        <span class="priority priority-high">Высокий</span>
-                    </div>
-                    <p class="bug-meta">Ответственный: Мария Смирнова <span class="bug-deadline">Дедлайн: <span class="overdue">18.11.2026 18:00</span></span></p>
-                </div>
-                <button class="btn btn-open" type="button">Открыть</button>
-            </article>
-            <article class="card bug">
-                <div class="bug-info">
-                    <p class="bug-meta">BUG-128 · ПО «Портал» · модуль «Профиль»</p>
-                    <h2 class="bug-title">Не сохраняется профиль после смены аватара</h2>
-                    <div class="bug-tags">
-                        <span class="status status-work">В работе</span>
-                        <span class="priority priority-high">Высокий</span>
-                    </div>
-                    <p class="bug-meta">Ответственный: Мария Смирнова <span class="bug-deadline">Дедлайн: <span class="overdue">14.11.2026 18:00</span></span></p>
-                </div>
-                <button class="btn btn-open" type="button">Открыть</button>
-            </article>
-            <article class="card bug">
-                <div class="bug-info">
-                    <p class="bug-meta">BUG-125 · ПО «Портал» · модуль «Авторизация»</p>
-                    <h2 class="bug-title">Опечатка в письме подтверждения регистрации</h2>
-                    <div class="bug-tags">
-                        <span class="status status-check">На проверке</span>
-                        <span class="priority priority-low">Низкий</span>
-                    </div>
-                    <p class="bug-meta">Ответственный: Дмитрий Козлов <span class="bug-deadline">Дедлайн: <span>10.11.2026 12:00</span></span></p>
-                </div>
-                <button class="btn btn-open" type="button">Открыть</button>
-            </article>
+
+        <div class="panel bugs-empty bugs-no-projects" id="np-projects" hidden="hidden">
+
         </div>
     </main>
-    <script src="script.js"></script>
+
+    <template id="ticket-card"></template>
+    <script src="api.js"></script>
+    <script src="app.js"></script>
+    <script src="bugs.js"></script>
+
 </body>
 </html>
