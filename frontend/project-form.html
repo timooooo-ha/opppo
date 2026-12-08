@@ -3,45 +3,14 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Э15</title>
+    <title>Регистрация ПО - Трекер багов</title>
     <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@200..800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="tokens.css">
     <link rel="stylesheet" href="components.css">
     <link rel="stylesheet" href="project.css">
 </head>
 <body>
-    <header class="topbar">
-        <a class="logo" href="bugs.html">
-            <span class="logo-mark"><span class="icon icon-alert"></span></span>
-            Трекер багов
-        </a>
-        <button class="project-switch">
-            <span class="project-switch-label">ПО:</span>Портал
-            <span class="icon icon-chevron-down"></span>
-        </button>
-        <a class="bell" href="будущийфайл">
-            <span class="icon icon-bell"></span>
-            <span class="bell-count">3</span>
-        </a>
-        <div class="user">
-            <span class="avatar">АИ</span>
-            <div>
-                <p class="user-name">Алексей Иванов</p>
-                <p class="user-role">Тимлид</p>
-            </div>
-        </div>
-        <button class="btn btn-secondary">
-            Выйти
-        </button>
-    </header>
-    <nav class="navbar">
-        <span>Тимлид</span>
-        <span class="navbar-divider"></span>
-        <a class="navbar-link" href="bugs.html">Список багов</a>
-        <a class="navbar-link navbar-link-active" href="projects.html">ПО и модуль</a>
-        <a class="navbar-link" href="будущийфайл">Уведомление</a>
-        <a class="navbar-aside" href="password.html">Сменить пароль</a>
-    </nav>
+    <div id="app-header"></div>
     <main class="page">
         <a class="btn btn-secondary back-link" href="projects.html">
             <span class="icon icon-arrow-left"></span>
@@ -107,6 +76,7 @@
         </form>
     </dialog>
     <script src="api.js"></script>
+    <script src="app.js"></script>
     <script src="project-form.js"></script>
 </body>
 </html>

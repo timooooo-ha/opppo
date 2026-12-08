@@ -4,32 +4,27 @@ const projectEmpty = document.getElementById("project-empty");
 const projectGrid = document.getElementById("project-grid");
 const projectCard = document.getElementById("project-card");
 
-const demo = [
-    {
-        id: "1",
-        name: "Портал",
-        description: "что нить",
-        repository_url: "https://gitlab.com/team/portal",
-        current_user_role: "LEAD"
-    },
-    {
-        id: "2",
-        name: "Мобильное приложение",
-        description: "ещеченить",
-        repository_url: "https://gitlab.com/team3/mobile",
-        current_user_role: "DEVELOPER"
+async function start() {
+    try {
+        const app = await initPage("projects");
+        if (!app) {
+            return;
+        }
+        renderProjects(app.projects);
     }
-];
-
-const projectRoleNames = {
-    LEAD: "Тимлид",
-    DEVELOPER: "Разработчик",
-    TESTER: "Тестировщик"
+    catch (error) {
+        console.error(error);
+        projectMessage.textContent = "Не удалось открыть список ПО";
+        projectEmpty.hidden = true;
+        projectMessage.hidden = false;
+    }
 }
+
+start()
 
 function renderProject(project) {
     const card = projectCard.content.cloneNode(true);
-    const role = projectRoleNames[project.current_user_role];
+    const role = roleNames[project.current_user_role];
 
     card.querySelector(".project-card-name").textContent = project.name;
     card.querySelector(".project-card-role").textContent = 
@@ -41,20 +36,30 @@ function renderProject(project) {
     card.querySelector(".project-card-open").href =
     "project.html?id=" + encodeURIComponent(project.id);
 
-    projectGrid.append(card)
+    projectGrid.append(card);
 }
 
-function renderProject(items) {
+function renderProjects(items) {
     if (!Array.isArray(items)) {
         throw new Error("Ожидался массив по");
     }
 
     projectGrid.replaceChildren();
-    projectMessage.hidden = false;
-    projectCount.textContent = "ПО: " + demo.length;
+    projectMessage.hidden = true;
+    projectCount.textContent = "ПО: " + items.length;
     projectEmpty.hidden = items.length !== 0;
 
     items.forEach(renderProject);
 }
 
-renderProjects(demo);
+async function start() {
+    const app = await initPage("projects");
+
+    if (!app) {
+        return;
+    }
+
+    renderProjects(app.projects);
+}
+
+start();

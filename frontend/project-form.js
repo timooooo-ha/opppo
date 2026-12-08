@@ -88,12 +88,42 @@ function leaveProjectForm() {
     }
 }
 
+function setSavingProject(saving) {
+    isSavingProject = saving;
+    saveButton.disabled = saving;
+    cancelButton.disabled = saving;
+    saveButton.textContent = saving ? "Сохранение" : "Сохранить";
+}
+
 function getProjectPayload() {
     return {
         name: nameInput.value.trim(),
         description: descriptionInput.value.trim() || null,
         repository_url: repoInput.value.trim()
     };
+}
+
+function handleProjectError(error) {
+    if (error.status === 409) {
+        showFieldError(nameField, nameHint, "ПО с таким названием уже зарегистрированно");
+        focusInvalidField();
+    }
+    else if (error.status === 400) {
+        const errors = error.data || {};
+        if (errors.name) {
+            showFieldError(nameField, nameHint, "Проверьте название ПО");
+        }
+        if (errors.repository_url) {
+            showFieldError(repoField, repoHint, "Введите корректную ссылку");
+        }
+        if (!errors.repository_url && !errors.name) {
+            formError.textContent = "Проверьте введенные данные";
+            formError.hidden = false;
+        }
+        focusInvalidField();
+    } else {
+        handleError(error);
+    }
 }
 
 nameInput.addEventListener("input", () => {
@@ -111,14 +141,46 @@ formBackLink.addEventListener("click", (event) => {
     leaveProjectForm();
 })
 
-projectForm.addEventListener("submit", (event) => {
+projectForm.addEventListener("submit", async (event) => {
     event.preventDefault();
-    
+    if (isSavingProject || saveButton.disabled) {
+        return;
+    }
+
+    formError.hidden = true;
     if (!validateProject()) {
         focusInvalidField();
         return;
     }
 
-    console.log(getProjectPayload());
-})
+    setSavingProject(true);
+    try {
+        const project = await apiRequest("POST", "/projects", getProjectPayload());
+        localStorage.setItem("projectId", project.id);
+        sessionStorage.setItem("toast", "ПО '" + project.name + "' зарегистрировано");
+        window.location.href = "projects.html";
+    } catch (error) {
+        handleProjectError(error);
+    } finally {
+        setSavingProject(false);
+    }
+});
 
+async function start() {
+    saveButton.disabled = true;
+
+    try {
+        const app = await initPage("projects");
+        if (!app) {
+            return;
+        }
+        saveButton.disabled = false;
+    }
+    catch (error) {
+        console.log(error);
+        formError.textContent = "Не удалось открыть форму";
+        formError.hidden = false;
+    }
+}
+
+start()
