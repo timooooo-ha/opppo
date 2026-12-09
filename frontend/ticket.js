@@ -83,7 +83,7 @@ function renderInfo() {
         "Создан: " + formatDate(ticket.created_at),
     ];
 
-    if (ticket.modUle_name) {
+    if (ticket.module_name) {
         place.push("Модуль: " + ticket.module_name);
     }
 

@@ -142,7 +142,7 @@ fixForm.addEventListener("submit", async (event) => {
     sendButton.disabled = true;
 
     try {
-        await apiReuest("POST", "/tickets/" + ticketId + "/fix", {
+        await apiRequest("POST", "/tickets/" + ticketId + "/fix", {
             fixed_in_version: versionInput.value.trim(),
             fix_link: linkInput.value.trim(),
             note: noteInput.value.trim() || null
