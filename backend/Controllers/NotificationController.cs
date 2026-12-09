@@ -18,7 +18,7 @@ public class NotificationController : ControllerBase {
     }
 
     [HttpGet]
-    public async Task<ActionResult<TicketListResponseDto>> GetList(
+    public async Task<ActionResult<NotificationResponseDto>> GetList(
         CancellationToken cancellationToken
     ) {
         if (!Guid.TryParse(User.FindFirstValue("sub"), out var actorId)) {
