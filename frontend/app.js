@@ -65,7 +65,6 @@ const headerHtml = `
                 <a href="bugs.html" class="navbar-link" data-page="bugs">Список багов</a>
                 <a href="projects.html" class="navbar-link" data-page="projects">ПО и модули</a>
                 <a href="notifications.html" class="navbar-link" data-page="notifications">Уведомления</a>
-            <a href="password.html" class="navbar-aside">Сменить пароль</a>
     </nav>
 `;
 
