@@ -24,12 +24,41 @@
             <div class="columns-main">
                 <form class="panel form-panel" id="ticket-form" novalidate>
                     <h2 class="panel-title" id="form-title">Новый тикет</h2>
+                    
                     <div class="field" id="title-field">
                         <label class="field-label" for="title">Название *</label>
                         <input class="field-input" type="text" id="title" maxlength="200" placeholder="Кратко: что сломано">
                         <p class="field-hint" id="title-hint">0 / 200</p>
                     </div>
-                </form>
+
+                    <div class="field" id="description-field">
+                        <label class="field-label" for="description">Описание</label>
+                        <textarea class="field-input" id="description" maxlength="5000" 
+                            placeholder="Что сломано и что ожидалось"></textarea>
+                        <p class="field-hint" id="description-hint" hidden></p>
+                    </div>
+                    
+                    <div class="field" id="module-field">
+                        <label class="field-label" for="module">ПО / модуль (модуль необязателен) *</label>
+                        <select class="field-input field-select" id="module"></select>
+                        <p class="field-hint" id="module-hint" hidden>ПО изменить нелья, модуль можно</p>
+                    </div>
+
+                    <div class="field"></divd>
+                    <div class="field"></divd>
+
+                    <div class="field" id="steps-field">
+                        <label class="field-label" for="steps">Шаги воспроизведения *</label>
+                        <textarea class="field-input" id="steps" maxlength="5000" 
+                            placeholder="1. ..."></textarea>
+                        <p class="field-hint" id="steps-hint" hidden></p>
+                    </div>
+
+                    <div class="field"></divd>
+
+
+
+                </form>                
             </div>
             <div class="columns-side">
             </div>
