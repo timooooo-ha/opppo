@@ -92,7 +92,7 @@ public class ProjectController : ControllerBase {
     }
 
     [HttpGet("{projectId:guid}/modules")]
-    public async Task<ActionResult<ModuleResponseDto>> GetModules(
+    public async Task<ActionResult<List<ModuleResponseDto>>> GetModules(
         [FromRoute] Guid projectId,
         CancellationToken cancellationToken
     ) {
