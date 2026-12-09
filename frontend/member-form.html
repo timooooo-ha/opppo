@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>member-form</title>
+    <title>Добавление участника</title>
     <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@200..800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="tokens.css">
     <link rel="stylesheet" href="components.css">
@@ -12,31 +12,31 @@
 <body>
     <div id="app-header"></div>
     <main class="page">
-        <a class="btn btn-secondary back-link" href="projects.html">
+        <a class="btn btn-secondary back-link" id="back-link">
             <span class="icon icon-arrow-left"></span>
-            Назад к списку ПО
+            Назад к ПО
         </a>
         <p class="breadcrumbs" id="crumbs"></p>
         <h1 class="page-title">Добавление участника</h1>
-        <div class="columns" id="form-content">
+        <div class="columns" id="form-content" hidden>
             <div class="columns-main">
                 <form class="panel project-form" id="member-form" novalidate>
                     <h2 class="panel-title">Новый участник</h2>
                     <div class="field" id="email-field">
                         <label class="field-label" for="email">Email *</label>
                         <input class="field-input" type="email" id="email" maxlength="255"
-                        required aria-describedby="email-hint"></input>
+                        required aria-describedby="email-hint">
                         <p class="field-hint" id="email-hint">Введите Email</p>
                     </div>
-                    <div>
-                        <label class="field-label" for="role"></label>
-                        <select class="field-input field-select">
+                    <div class="field">
+                        <label class="field-label" for="role">Роль *</label>
+                        <select class="field-input field-select" id="role">
                             <option value="DEVELOPER">Разработчик</option>
                             <option value="TESTER">Тестировщик</option>
                         </select>
                     </div>
-                    <div class="field" id="name-field">
-                        <label class="field-label"></label>
+                    <div class="field" id="name-field" hidden>
+                        <label class="field-label" for="full-name">ФИО</label>
                         <input class="field-input" type="text" id="full-name" maxlength="150"
                         aria-describedby="name-hint">
                         <p class="field-hint" id="name-hint">Обязательно для нового пользователя, до 150 символов</p>
@@ -77,17 +77,17 @@
         </div>
     </main>
     <dialog class="dialog" id="cancel-dialog">
-        <h2 class="dialog-title">Закрыть без сохранения</h2>
+        <h2 class="dialog-title">Закрыть без сохранения?</h2>
         <p class="dialog-text">Введенные данные буду потеряны</p>
         <form class="dialog-actions" method="dialog">
-            <button class="">Вернуться к форме</button>
+            <button class="btn btn-secondary">Вернуться к форме</button>
             <a class="btn btn-danger" id="cancel-confirm">
-                Закрыть бех сохранения
+                Закрыть без сохранения
             </a>
         </form>
     </dialog>
     <script src="api.js"></script>
     <script src="app.js"></script>
-    <script src="projects.js"></script>
+    <script src="member-form.js"></script>
 </body>
 </html>

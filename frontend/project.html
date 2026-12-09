@@ -20,7 +20,7 @@
         <h1 class="page-title" id="title">какое то по</h1>
         <p class="page-subtitle" id="subtitle"></p>
         <p class="project-message" id="message" hidden></p>
-        <div id="content">
+        <div id="content" hidden>
             <div class="field project-search">
                 <label class="field-label" for="search">Поиск участника</label>
                 <input class="field-input" type="search" id="search"
@@ -28,11 +28,11 @@
             </div>
             <div class="project-toolbar">
                 <p class="project-count" id="members-count"></p>
-                <a class="btn btn-secondary" id="add-module">
+                <a class="btn btn-secondary" id="add-module" hidden>
                     <span class="icon icon-plus"></span>
                     Добавить модуль
                 </a>
-                <a class="btn btn-primary" id="add-member">
+                <a class="btn btn-primary" id="add-member" hidden>
                     <span class="icon icon-plus"></span>
                     Добавить участника
                 </a>
@@ -44,7 +44,7 @@
                     <div class="panel module-panel">
                         <h2 class="panel-title">Модули ПО</h2>
                         <div class="module-list" id="module-list"></div>
-                        <p class="module-note" id="module-empty">
+                        <p class="module-note" id="module-empty" hidden>
                             Модулей пока нет
                         </p>
                         <p class="module-note">
@@ -74,8 +74,8 @@
         </div>
     </template>
     <dialog class="dialog" id="reset-dialog">
-        <h2 class="dialog-title" id="reset-text">Сбросить пароль</h2>
-        <p class="dialog-text" method="dialog"></p>
+        <h2 class="dialog-title">Сбросить пароль</h2>
+        <p class="dialog-text" id="reset-text"></p>
         <form>
             <button class="btn btn-secondary">Отмена</button>
             <button class="btn btn-danger" type="button" id="reset-confirm">Сбросить пароль</button>

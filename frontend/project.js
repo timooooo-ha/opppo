@@ -13,8 +13,6 @@ const moduleEmpty = document.getElementById("module-empty");
 const memberCard = document.getElementById("member-card");
 const moduleItem = document.getElementById("module-item");
 
-// диалог
-
 const resetDialog = document.getElementById("reset-dialog");
 const resetText = document.getElementById("reset-text");
 const resetConfirm = document.getElementById("reset-confirm");
@@ -104,7 +102,7 @@ resetConfirm.addEventListener("click", async () => {
 })
 
 function showSavedPassword(isLead) {
-    const key = "newMemberPassword" + projectId;
+    const key = "newMemberPassword:" + projectId;
     const raw = sessionStorage.getItem(key);
     sessionStorage.removeItem(key);
     if (!raw || !isLead) return;
@@ -146,14 +144,13 @@ async function start() {
         moduleEmpty.hidden = modules.length !== 0;
         modules.forEach(renderModule);
         content.hidden = false;
-        showSavedPassword(isLead);``
+        showSavedPassword(isLead);
     }
     catch (error) {
         message.textContent = "Не удалось загрузить данные ПО";
         message.hidden = false;
         handleError(error);
     }
-    content.hidden = false
 }
 
 start()

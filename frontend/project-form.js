@@ -84,7 +84,7 @@ function leaveProjectForm() {
         cancelDialog.showModal();
     }
     else {
-        window.location.href = "project.html?id" + encodeURIComponent(project.id);
+        window.location.href = "projects.html";
     }
 }
 
@@ -158,7 +158,7 @@ projectForm.addEventListener("submit", async (event) => {
         const project = await apiRequest("POST", "/projects", getProjectPayload());
         localStorage.setItem("projectId", project.id);
         sessionStorage.setItem("toast", "ПО '" + project.name + "' зарегистрировано");
-        window.location.href = "projects.html";
+        window.location.href = "project.html?id" + encodeURIComponent(project.id);
     } catch (error) {
         handleProjectError(error);
     } finally {

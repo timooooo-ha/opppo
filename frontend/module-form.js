@@ -39,7 +39,7 @@ function leave() {
     }
 }
 
-cancelButton.addEventListener("click", leave);
+cancelBtn.addEventListener("click", leave);
 backLink.addEventListener("click", (event) => {
     event.preventDefault();
     leave();
@@ -47,7 +47,7 @@ backLink.addEventListener("click", (event) => {
 
 moduleForm.addEventListener("submit", async (event) => {
     event.preventDefault();
-    if (isSaving || saveButton.disabled) return;
+    if (isSaving || saveBtn.disabled) return;
     const name = nameInput.value.trim();
     if (name === "" || name.length > 100) {
         showNameError(name === "" ? "Заполните поле" : "Не более 100 символов");
@@ -96,10 +96,10 @@ async function start() {
 
     backLink.href = projectPage;
     cancelConfirm.href = projectPage;
-    crumbs.textContent = "ПО и модули / " + project.name + " / Новый участник";
+    crumbs.textContent = "ПО и модули / " + project.name + " / Новый модуль";
     sideTitle.textContent = "ПО '" + project.name + "'";
     formContent.hidden = false;
-    saveButton.disabled = false;
+    saveBtn.disabled = false;
     try {
         const modules = await apiRequest("GET", "/projects/" + projectId + "/modules");
         moduleNow.textContent = modules.map((item) => item.name).join(", ") || "пока нет";

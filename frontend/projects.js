@@ -51,15 +51,3 @@ function renderProjects(items) {
 
     items.forEach(renderProject);
 }
-
-async function start() {
-    const app = await initPage("projects");
-
-    if (!app) {
-        return;
-    }
-
-    renderProjects(app.projects);
-}
-
-start();
