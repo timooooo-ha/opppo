@@ -54,3 +54,8 @@ function showMessage(title, text) {
     content.hidden = true;
     messageBlock.hidden = false;
 }
+
+function showFieldError(field, hint, error, normalText) {
+    field.classList.toggle("field-error", error !== "");
+    hint.textContent = error || normalText;
+}
