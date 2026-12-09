@@ -78,3 +78,12 @@ function plural(count, one, few, many) {
 
     return many;
 }
+
+function toLocalInput(date) {
+    return date.getFullYear() + "-" + pad(date.getMonth() + 1) + "-" + pad(date.getDate()) +
+    + "T" + pad(date.getHours()) + ":" + pad(date.getMinutes());
+}
+
+function getJustificationCounter() {
+    return justificationInput.value.length + " / " + MAX_JUSTIFICATION;
+}
