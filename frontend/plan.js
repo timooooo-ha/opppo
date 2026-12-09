@@ -36,7 +36,7 @@ const moduleText = document.getElementById('module');
 const saveButton = document.getElementById('save-btn');
 const cancelButton = document.getElementById('cancel-btn');
 
-MAX_JUSTIFICATION = 2000;
+const MAX_JUSTIFICATION = 2000;
 const PLAN_STATUSES = ["NEW", "ASSIGNED", "RETURNED"];
 const FINISHED_STATUSES = ["CLOSED", "REJECTED"];
 const ASSIGNEE_HINT = "Только разработчики этого ПО";
@@ -81,7 +81,7 @@ function plural(count, one, few, many) {
 
 function toLocalInput(date) {
     return date.getFullYear() + "-" + pad(date.getMonth() + 1) + "-" + pad(date.getDate()) +
-    + "T" + pad(date.getHours()) + ":" + pad(date.getMinutes());
+    "T" + pad(date.getHours()) + ":" + pad(date.getMinutes());
 }
 
 function getJustificationCounter() {
@@ -135,7 +135,7 @@ function renderTicket() {
 
     statusAfter.textContent = isNew 
         ? "Назначен (сейчас «Новый»)"
-        : "Не меняется (сейчас «" + statusNames[ticket.status] + "»";
+        : "Не меняется (сейчас «" + statusNames[ticket.status] + "»)";
     
     
     deadlineInput.min = toLocalInput(new Date());
@@ -157,7 +157,7 @@ function validateAssignee() {
 
     showFieldError(assigneeField, assigneeHint, error, ASSIGNEE_HINT);
     
-    return error === ";"
+    return error === "";
 }
 
 function validateDeadline() {
@@ -171,15 +171,15 @@ function validateDeadline() {
 
     showFieldError(deadlineField, deadlineHint, error, DEADLINE_HINT);
     
-    return error === ";"
+    return error === "";
 }
 
 function validateJustification() {
-    const error = justificationInput.value.trim() === "" ? "Выберите разработчика" : "";
+    const error = justificationInput.value.trim() === "" ? "Заполните поле" : "";
 
     showFieldError(justificationField, justificationHint, error, getJustificationCounter());
     
-    return error === ";"
+    return error === "";
 }
 
 function focusFirstError() {
@@ -233,13 +233,13 @@ deadlineInput.addEventListener("input", () => {
     showFieldError(deadlineField, deadlineHint, "", DEADLINE_HINT);
 });
 
-deadlineInput.addEventListener("blur", () => validateDeadline);
+deadlineInput.addEventListener("blur",validateDeadline);
 
 justificationInput.addEventListener("input", () => {
     showFieldError(justificationField, justificationHint, "", getJustificationCounter());
 });
 
-deadlineInput.addEventListener("blur", () => validateJustification);
+justificationInput.addEventListener("blur", validateJustification);
 
 planForm.addEventListener("submit", async (ev) => {
     ev.preventDefault();
