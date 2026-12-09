@@ -25,7 +25,58 @@
 
         <div class="columns" id="content" hidden="hidden">
             <div class="columns-main">
+                <section class="panel ticket-panel action-panel">
+                    <h2 class="panel-title" id="ticket-title"></h2>
+                    <div class="action-stack" id="choose">
+                        <div class="ticket-plan-row">
+                        <span class="ticket-plan-label">Версия с исправлением: </span>
+                        <span class="ticket-plan-value" id="version"></span>
+                    </div>
+                        <div class="ticket-plan-row">
+                        <span class="ticket-plan-label">Коммит / MR: </span>
+                        <a class="ticket-plan-value" id="fix-link" target="_blank"></a>
+                    </div>
+                        <div class="ticket-plan-row">
+                        <span class="ticket-plan-label">Ответственный: </span>
+                        <span class="ticket-plan-value" id="assignee"></span>
+                    </div>
+                    <p class="action-text" id="check-text"></p>
+                    <div class="action-plate">
+                        <p class="action-plate-label">Если баг не воспроизводится</p>
+                        <p>Статус станет «Закрыт», ответственный и тимлид получат уведомление</p>
+                    </div>
+                    <button class="btn btn-primary" type="button" id="close-btn">
+                        <span class="icon icon-check"></span>
+                        Закрыть тикет
+                    </button>
+                    <div class="action-plate">
+                        <p class="action-plate-label">Если баг воспроизводится</p>
+                        <p>Нужно указать причину; статус станет «Возвращён», тикет вернётся разработчику</p>
+                    </div>
+                    <button class="btn btn-danger" type="button" id="return-open-btn">
+                        <span class="icon icon-x"></span>
+                        Вернуть на доработку
+                    </button>
+                    </div>
 
+                    <form class="action-stack" id="return-form" novalidate="novalidate" hidden="hidden">
+                        <div class="field" id="reason-field">
+                            <label for="reason" class="field-label">Причина возврата *</label>
+                            <textarea id="reason" class="field-input field-textarea"></textarea>
+                            <p class="field-hint" id="reason-count">0 / 2000</p>
+                            <p class="field-hint" id="reason-error" hidden="hidden"></p>
+                        </div>
+                        <div class="action-plate">
+                        <p class="action-plate-label">Статус после сохранения</p>
+                        <p>«Возвращён»</p>
+                    </div>
+                    <button class="btn btn-danger" type="submit" id="return-btn" disabled="disabled">
+                        Вернуть на доработку
+                    </button>
+                    <button class="btn btn-secondary" type="button" id="cancel-btn">Отмена</button>
+                    </form>
+
+                </section>
             </div>
 
             <div class="columns-side">

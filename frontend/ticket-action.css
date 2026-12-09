@@ -20,3 +20,13 @@
     font: var(--font-label);
     color: var(--color-text-secondary);
 }
+
+.action-panel {
+    gap: var(--spacing-sm);
+}
+
+.action-stack {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-sm);
+}
