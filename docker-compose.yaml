@@ -13,7 +13,48 @@ services:
       - "127.0.0.1:5432:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d bug_tracker"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 5s
   
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    image: opppo-backend:local
+    container_name: opppo_backend
+    restart: unless-stopped
+    security_opt:
+      - "no-new-privileges:true"
+    depends_on:
+      database_host:
+        condition: service_healthy
+      rustfs:
+        condition: service_started
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      ASPNETCORE_URLS: "http://+:8080"
+
+      ConnectionStrings__DefaultConnection: Host=database_host;Port=5432;Database=bug_tracker;Username=postgres;Password=${POSTGRES_PASSWORD}
+
+      Jwt__SecretKey: ${JWT_SECRET_KEY}
+      Jwt__Issuer: WebApiApp
+      Jwt__Audience: WebApiApp
+      
+      S3__ServiceUrl: http://rustfs:9000
+      S3__Bucket: bugtracker-attachments
+      S3__Region: us-east-1
+      S3__AccessKey: ${S3_ACCESS_KEY}
+      S3__SecretKey: ${S3_SECRET_KEY}
+
+      InitialUser__Email: ${INITIAL_USER_EMAIL}
+      InitialUser__FullName: ${INITIAL_USER_FULL_NAME}
+      InitialUser__Password: ${INITIAL_USER_PASSWORD}
+    ports:
+      - "127.0.0.1:5000:8080"
   rustfs:
     image: rustfs/rustfs:1.0.7
     container_name: opppo_rustfs

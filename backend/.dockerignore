@@ -1,0 +1,13 @@
+bin
+obj
+.local
+.vs
+.vscode
+TestResults
+
+appsettings.Development.json
+.env
+
+*.user
+*.useroscache
+*.suo
