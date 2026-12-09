@@ -41,8 +41,6 @@ const leaveButton = document.getElementById("leave-btn");
 const fileTemplate = document.getElementById("file-template");
 
 const MAX_TITLE = 2000;
-const MAX_DESCRIPTION = 2000;
-const MAX_STEPS = 2000;
 const MAX_FILES = 10;
 const MAX_FILE_SIZE = 20 * 1024 * 1024;
 const ALLOWED_EXTENSIONS = [
@@ -60,11 +58,20 @@ let app = null;
 let project = null;
 let ticket = null;
 let files = [];
+let isDirty = false;
 
 function getBackUrl() {
     return ticketId ? "ticket.html?id=" + ticketId : "bugs.html";
 }
 
+function showMessage(title, text) {
+    messageTitle.textContent = title;
+    messageText.textContent = text;
+    messageLink.href = getBackUrl();
+    messageLink.textContent = ticketId ? "Назад к карточке" : "Перейти к списку багов";
+    content.hidden = true;
+    messageBlock.hidden = false;
+}
 
 function formatSize(bytes) {
     if (bytes < 1024 * 1024) {
@@ -74,13 +81,193 @@ function formatSize(bytes) {
     return (bytes / 1024 / 1024).toFixed(1).replace(".",",") + " МБ";
 }
 
-async function loadCreate() {
+function showFieldError(field, hint, error, normalText) {
+    field.classList.toggle("field-error", error !== "");
+    hint.textContent = error || normalText;
+    hint.hidden = hint.textContent === "";
+}
 
+function getTitleCounter() {
+    return titleInput.value.length + " / " + MAX_TITLE;
+}
+
+function validateForm() {
+    const titleError = titleInput.value.trim() === "" ? "Заполните поле" : "";
+    const descriptionError = descriptionInput.value.trim() === "" ? "Заполните поле" : "";
+    const stepsError = stepsInput.value.trim() === "" ? "Заполните поле" : ""; 
+
+    showFieldError(titleField, titleHint, titleError, getTitleCounter());
+    showFieldError(descriptionField, descriptionHint, descriptionError, "");
+    showFieldError(stepsField, stepsHint, stepsError, "");
+    
+    const firstError = ticketForm.querySelector(".field-error .field-input");
+
+    if (firstError) {
+        firstError.focus();
+    }
+
+    return !firstError;
+}
+
+function fillSelects(modules, moduleId, priority) {
+    moduleSelect.replaceChildren(new Option(project.name, ""));
+
+    modules.forEach((item) => {
+        moduleSelect.append(new Option(project.name + " / " + item.name, item.id));
+    });
+
+    moduleSelect.value = moduleId || "";
+
+    Object.keys(priorityNames).forEach((code) => {
+        prioritySelect.append(new Option(priorityNames[code], code));
+    });
+
+    prioritySelect.value = priority;
+}
+
+function showFilesError(text) {
+    filesError.textContent = text;
+    filesError.hidden = text === "";
+}
+
+function renderFiles() {
+    const isFull = files.length >= MAX_FILES;
+
+    fileList.replaceChildren();
+
+    files.forEach((file) => {
+        const chip = fileTemplate.content.cloneNode(true);
+
+        chip.querySelector(".file-name").textContent = 
+            file.file_name + " . " + formatSize(file.size_bytes);
+
+        chip.querySelector(".file-remove").addEventListener("click", () => removeFile(file));
+        fileList.append(chip);
+    });
+
+}
+
+async function deleteAttachment(file) {
+    try {
+        await apiRequest("DELETE", "/attachments/" + file.id);
+    } catch (error) {
+        console.error("удаление прикрепленного файла");
+    }
+}
+
+async function removeFile(file) {
+    files = files.filter((item) => item.id !== file.id);
+    isDirty = true;
+
+    showFilesError("");
+
+    renderFiles();
+    if (file.isNew) {
+        await deleteAttachment(file);
+    }
+}
+async function loadModules() {
+    try {
+        return await apiRequest("GET", "/projects/" + project.id + "/modules");
+    } catch (error) {
+        showToast("Не удалось загрузить модули", "error");
+        return [];
+    }
+}
+
+async function loadCreate() {
+    project = app.project;
+
+    if (!project || project.current_user_role !== "TESTER") {
+        showMessage("Создание недоступно", 
+            "Создавать тикеты может только тестировщик ПО. Выберите в шапке ПО, где вы тестировщик.");
+        return;
+    }
+
+    fillSelects(await loadModules(), "", "MEDIUM");
+    infoProject.textContent = project.name;
+    content.hidden = false;
+    titleInput.focus();
 }
 
 async function loadEdit() {
+    try {
+        ticket = await apiRequest("GET", "/tickets/" + ticketId);
+    } catch (error) {
+        if (error.status === 401) {
+            logout();
+        } else if (error.status === 404) {
+            showMessage("Тикет не найден", "Проверьте ссылку или откройте тикет из списка");
+        } else if (error.status === 403) {
+            showMessage("Нет доступа", "Проверьте ссылку или откройте тикет из списка");
+        } else {
+            showMessage("Не удалось хагрузить тикет", "Проверьте связь и обновите страницу");
+        }
+
+        return;
+    }
+
+    project = app.projects.find((item) => item.id === ticket.project_id);
+
+    const canEdit = project.current_user_role === "TESTER" 
+        && ticket.author_id === app.user.id 
+        && ticket.status === "NEW";
+    
+    if (!canEdit) {
+        showMessage("Изменение недоступно", 
+            "Изменить тикет может только его автор, пока тикет «Новый». Уточнение можно написать комментарием на карточке.");
+        return;
+    }
+
+    const name = "BUG-" + ticket.number;
+
+    document.title = "Изменение" + name + " - Трекер багов";
+    pageTitle.textContent = "Изменение тикета";
+    breadcrumbs.textContent = "Список багов / " + name + " / изменение";
+    backText.textContent = "Назад к карточке";
+    formTitle.textContent = name + " . " + ticket.title;
+    titleInput.value = ticket.title;
+    titleHint.textContent = getTitleCounter();
+    descriptionInput.value = ticket.description;
+    stepsInput.value = ticket.reproduction_steps;
+    moduleHint.hidden = false;
+    statusAfter.textContent = "Новый (не меняется)";
+    saveButton.textContent = "Сохранить изменения";
+    infoStatusLabel.textContent = "Cтатус:";
+    infoProject.textContent = project.name;
+    infoRole.textContent = "Тестировщик, автор"
+
+    files = ticket.attachments.map((file) => ({...file, isNew: false}));
+
+    renderFiles();
+
+    fillSelects(await loadModules(), ticket.module_id, ticket.priority);
+    content.hidden = false;
 
 }
+
+titleInput.addEventListener("input", () => {
+    showFieldError(titleField, titleHint, "", getTitleCounter());
+});
+
+descriptionInput.addEventListener("input", () => {
+    showFieldError(descriptionField, descriptionHint, "", "");
+});
+
+stepsInput.addEventListener("input", () => {
+    showFieldError(stepsField, stepsHint, "", "");
+});
+
+
+    
+ticketForm.addEventListener("submit", (ev) => {
+    ev.preventDefault();
+    console.log(validateForm());
+})
+
+
+
+
 
 async function start() {
     app = await initPage("bugs");
