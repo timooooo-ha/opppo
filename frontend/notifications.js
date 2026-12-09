@@ -93,6 +93,35 @@ async function loadNotifications() {
     content.hidden = false;
 }
 
+readAllButton.addEventListener("click", async () => {
+    readAllButton.disabled = true;
+
+    try {
+        await apiRequest("POST", "/notifications/mark-read", { ids: getUnreadIds() });
+
+        notifications.forEach((item) => {
+            item.is_read = true;
+        });
+
+        render();
+        updateNotifications();
+
+    } catch (error) {
+        handleError(error);
+        readAllButton.disabled = false;
+    }
+});
+
+prevButton.addEventListener("click", () => {
+    page--;
+    render();
+});
+
+nextButton.addEventListener("click", () => {
+    page++;
+    render();
+});
+
 retryButton.addEventListener("click", loadNotifications);
 
 async function start() {
