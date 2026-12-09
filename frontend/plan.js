@@ -87,3 +87,10 @@ function toLocalInput(date) {
 function getJustificationCounter() {
     return justificationInput.value.length + " / " + MAX_JUSTIFICATION;
 }
+
+async function countOpenTickets(userId) {
+    const result = await apiRequest("GET", "/tickets/?project_id=" + project.id +
+        "&assignee_id=" + userId + "&page_size=100");
+    
+    return result.items.filter((item) => !FINISHED_STATUSES.includes(item.status)).length;
+}
