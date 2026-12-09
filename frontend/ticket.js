@@ -212,6 +212,61 @@ async function sendComment() {
     updateCommentForm();
 }
 
+function formatHistoryItem(field, value) {
+    if (!value) {
+        return "-";
+    }
+
+    if (field === "status") {
+        return statusNames[value];
+    }
+
+    if (field === "priority") {
+        return priorityNames[value];
+    }
+
+    if (field === "reject_reason") {
+        return rejectReasonNames[value];
+    }
+
+    if (field === "deadline") {
+        return formatDate(value);
+    }
+
+    if (field === "assignee_id") {
+        return value === ticket.assignee_id ? ticket.assignee_full_name : "прежний ответственный";
+    }
+
+    return value;
+}
+
+function getHistoryText(entry) {
+    const who = entry.changed_by_full_name;
+    const field = historyFieldNames[entry.field] || entry.field;
+
+    if (entry.field === "status" && !entry.old_value) {
+        return who + ": тикет создан";
+    }
+
+    if (!HISTORY_VALUES.includes(entry.field)) {
+        return who + ": изменено поле «" + field + "»";
+    }
+
+    return who + ": " + field + "«" + formatHistoryItem(entry.field, entry.old_value) + "» → «" + formatHistoryItem(entry.field, entry.new_value) + "»";
+}
+
+function renderHistory() {
+    historyList.replaceChildren();
+
+    ticket.history.slice().reverse().forEach((entry) => {
+        const item = historyTemplate.content.cloneNode(true);
+
+        item.querySelector(".history-time").textContent = formatDate(entry.changed_at);
+        item.querySelector(".history-text").textContent = getHistoryText(entry);
+        historyList.append(item);
+    });
+}
+
 commentInput.addEventListener("input", updateCommentForm);
 sendButton.addEventListener("click", sendComment);
 
@@ -224,6 +279,7 @@ async function start() {
     renderReturnNote();
     renderFiles();
     renderComments();
+    renderHistory();
     ticketBlock.hidden = false;
 }
 
