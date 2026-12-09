@@ -24,7 +24,7 @@
             </div>
             <div class="panel notifications-list" id="list"></div>
         
-            <div class="panel notifications-empty" id="empty" hidden>
+            <div class="panel notifications-empty" id="empty">
                 <div class="empty">
                     <span class="empty-icon"><span class="icon icon-bell"></span></span>
                     <p class="empty-title">Уведомлений пока нет</p>
@@ -40,7 +40,7 @@
             </div>
         </div>
 
-        <div class="panel notifications-empty notifications-error" id="load-error" hidden>
+        <div class="panel notifications-empty notifications-error" id="load-error">
                 <div class="empty">
                     <span class="empty-icon"><span class="icon icon-alert"></span></span>
                     <p class="empty-title">Не удалось загрузить уведомления</p>
@@ -50,10 +50,10 @@
             </div>
     </main>
     <template id="notification-template">
-        <button class="notifications" type="button">
-            <span class="notifications-body">
-                <span class="notification-text"></span>
-                <span class="notification-meta"></span>
+        <button class="notification" type="button">
+            <span class="notification-body">
+                <span class="notification-text">Уведомление   </span>
+                <span class="notification-meta">Фнна Петрова сегодня 10Ж00 ПО</span>
             </span>
         </button>
     </template>

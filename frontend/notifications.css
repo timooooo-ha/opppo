@@ -1,0 +1,60 @@
+.notifications {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-lg);
+    margin-top: var(--spacing-lg);
+}
+
+.notifications-toolbar {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-md);
+}
+
+.notifications-count {
+    flex: 1;
+    color: var(--color-text-secondary);
+}
+
+.notifications-list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-xs);
+}
+
+.notifications-list .notification {
+    width: 100%;
+    border: none;
+    text-align: left;
+}
+
+.notifications-list .notification:hover {
+    outline: 1px solid var(--color-border-strong);
+    outline-offset: -1px;
+}
+
+.notification-body {
+    display: flex;
+    flex-direction: column;
+}
+
+.notifications-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding-bottom: var(--spacing-xl);
+}
+
+.notifications-error {
+    margin-top: var(--spacing-lg);
+}
+
+.notifications-pager {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-sm);
+}
+
+.notifications-page {
+    font: var(--font-label);
+}
