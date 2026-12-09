@@ -10,3 +10,81 @@ const pageInfo = document.getElementById("page-info");
 const loadError = document.getElementById("load-error");
 const retryButton = document.getElementById("retry-btn");
 const notificationTemplate = document.getElementById("notification-template");
+
+const PAGE_SIZE = 20;
+
+
+let notifications = [];
+let page = 1;
+
+function getUnreadIds() {
+    return notifications.filter((item) => !item.is_read).map((item) => item.id);
+}
+
+function renderNotification(item) {
+    const node = notificationTemplate.content.cloneNode(true);
+    const button = node.querySelector(".notification");
+
+    button.classList.toggle(".notification-unread", !item.is_read);
+    node.querySelector(".notification-text").textContent = item.text;
+    node.querySelector(".notification-meta").textContent = formatDate(item.created_at);
+    list.append(node);
+}
+
+function render() {
+    const pages = Math.max(1, Math.ceil(notifications.length  / PAGE_SIZE));
+    const unread = getUnreadIds().length;
+
+    if (page > pages) {
+        page = pages;
+    }
+
+    const first = (page - 1) * PAGE_SIZE;
+
+    list.replaceChildren();
+    notifications.slice(first, first + PAGE_SIZE).forEach(renderNotification);
+
+    unreadCount.textContent = "Непрочитанных: " + unread;
+    readAllButton.disabled = unread === 0;
+    list.hidden = notifications.length === 0;
+    emptyBlock.hidden = notifications.length > 0;
+    pager.hidden = notifications.length === 0;
+    pageInfo.textContent = page + " из " + pages;
+    prevButton.disabled = page <= 1;
+    nextButton.disabled = page >= pages;
+
+}
+
+async function loadNotifications() {
+    loadError.hidden = true;
+
+    try {
+        notifications = await apiRequest("GET", "/notifications")
+    } catch (error) {
+        if (error.status === 401) {
+            logout();
+            return;
+        }
+
+        content.hidden = true;
+        loadError.hidden = false;
+        return;
+    }
+
+    render();
+    content.hidden = false;
+}
+
+retryButton.addEventListener("click", loadNotifications);
+
+async function start() {
+    const app = await initPage("notifications");
+
+    if (!app) {
+        return;
+    }
+
+    loadNotifications();
+}
+
+start();
