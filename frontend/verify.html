@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Результат проверки - Трекер багов</title>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@200..800&display=swap">
+    <link rel="stylesheet" href="tokens.css">
+    <link rel="stylesheet" href="components.css">
+    <link rel="stylesheet" href="ticket.css">
+    <link rel="stylesheet" href="ticket-action.css">
+</head>
+<body>
+    <div id="app-header"></div>
+    <main class="page">
+
+        <div class="ticket-head">
+            <a id="back-btn" class="btn btn-secondary">
+                <span class="icon icon-arrow-left"></span>
+                <span id="back-text">Назад к карточке</span>
+            </a>
+            <p class="breadcrumbs" id="breadcrumbs">Список багов</p>
+            <h1 class="page-title" id="page-title">Результат проверки</h1>
+        </div>
+
+        <div class="columns" id="content" hidden="hidden">
+            <div class="columns-main">
+
+            </div>
+
+            <div class="columns-side">
+                <section class="panel ticket-panel">
+                    <h2 class="panel-title">Тикет</h2>
+                    <div class="ticket-plan-row">
+                        <span class="ticket-plan-label">Статус сейчас:</span>
+                        <span class="ticket-plan-value" id="current-status"></span>
+                    </div>
+                    <div class="ticket-plan-row">
+                        <span class="ticket-plan-label">Дедлайн:</span>
+                        <span class="ticket-plan-value" id="deadline"></span>
+                    </div>
+                    <p class="ticket-meta" id="side-note"></p>
+                </section>
+            </div>
+        </div>
+
+        <div class="panel ticket-state" id="message" hidden="hidden">
+                <div class="empty">
+                <span class="empty-icon"><span class="icon icon-alert"></span></span>
+                <p class="empty-title" id="message-title"></p>
+                <p class="empty-text" id="message-text"></p>
+            </div>
+            <a id="message-link" class="btn btn-secondary">Назад к карточке</a>
+        </div>
+
+
+    </main>
+
+    <script src="api.js"></script>
+    <script src="app.js"></script>
+    <script src="verify.js"></script>
+
+</body>
+</html>
