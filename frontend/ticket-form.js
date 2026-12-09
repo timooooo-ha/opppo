@@ -39,3 +39,62 @@ const cancelDialog = document.getElementById("cancel-dialog");
 const stayButton = document.getElementById("stay-btn");
 const leaveButton = document.getElementById("leave-btn");
 const fileTemplate = document.getElementById("file-template");
+
+const MAX_TITLE = 2000;
+const MAX_DESCRIPTION = 2000;
+const MAX_STEPS = 2000;
+const MAX_FILES = 10;
+const MAX_FILE_SIZE = 20 * 1024 * 1024;
+const ALLOWED_EXTENSIONS = [
+    "png",
+    "jpg",
+    "gif",
+    "txt",
+    "log",
+    "zip"
+];
+
+const ticketId = getParam("id");
+
+let app = null;
+let project = null;
+let ticket = null;
+let files = [];
+
+
+function formatSize(bytes) {
+    if (bytes < 1024 * 1024) {
+        return Math.max(1, Math.round(bytes / 1024)) + " КБ";
+    }
+
+    return (bytes / 1024 / 1024).toFixed(1).replace(".",",") + " МБ";
+}
+
+async function loadCreate() {
+
+}
+
+async function loadEdit() {
+
+}
+
+async function start() {
+    app = await initPage("bugs");
+
+    if (!app) {
+        return;
+    }
+
+    if (ticketId) {
+        await loadEdit();
+        backButton.href = "ticket.html?id=" + ticketId;
+    } else {
+        await loadCreate();
+        backButton.href = "bugs.html=";
+    }
+}
+
+
+
+
+start();
