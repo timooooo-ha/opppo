@@ -100,8 +100,7 @@ public class AppDbContext : DbContext {
             .OnDelete(DeleteBehavior.Restrict);
         modelBuilder.Entity<TicketEntity>()
             .Property(ticket => ticket.Priority)
-            .HasConversion<string>()
-            .HasDefaultValue(Priority.MEDIUM);
+            .HasConversion<string>();
         modelBuilder.Entity<TicketEntity>()
             .Property(ticket => ticket.Status)
             .HasConversion<string>()
