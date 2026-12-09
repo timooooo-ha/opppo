@@ -35,8 +35,14 @@
     cursor: pointer;
 }
 
-.dropzone:hover {
+.dropzone:hover,
+.dropzone-active {
     border-color: var(--color-bg-surface-focus);
+}
+
+.dropzone-disabled {
+    opacity: 0.5;
+    cursor: default;
 }
 
 .dropzone-hint {

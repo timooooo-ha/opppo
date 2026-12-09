@@ -145,6 +145,12 @@ function renderFiles() {
         fileList.append(chip);
     });
 
+    fileInput.disabled = isFull;
+    dropzone.classList.toggle("dropzone-disabled", isFull);
+
+    if (isFull) {
+        showFilesError("Не больше 10 файлов")
+    }
 }
 
 async function deleteAttachment(file) {
