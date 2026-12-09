@@ -407,7 +407,7 @@ startButton.addEventListener("click", startWork);
 retryButton.addEventListener("click", loadTicket);
 
 async function start() {
-app = await initPage("ticket");
+app = await initPage("bugs");
 
 if (!app) {
     return;
