@@ -152,6 +152,44 @@ function renderTicket() {
     prioritySelect.value = ticket.priority;
 }
 
+function validateAssignee() {
+    const error = assigneeSelect.value === "" ? "Выберите разработчика" : "";
+
+    showFieldError(assigneeField, assigneeHint, error, ASSIGNEE_HINT);
+    
+    return error === ";"
+}
+
+function validateDeadline() {
+    let error = "";
+    if (deadlineInput.value === "") {
+        error = "Заполните поле";
+    } else if (new Date(deadlineInput.value) <= new Date()) {
+        error = "Дедлайн не может быть в прошлом";
+    }
+
+
+    showFieldError(deadlineField, deadlineHint, error, DEADLINE_HINT);
+    
+    return error === ";"
+}
+
+function validateJustification() {
+    const error = justificationInput.value.trim() === "" ? "Выберите разработчика" : "";
+
+    showFieldError(justificationField, justificationHint, error, getJustificationCounter());
+    
+    return error === ";"
+}
+
+function focusFirstError() {
+    const field = planForm.querySelector(".field-error .field-input");
+
+    if (field) {
+        field.focus();
+    }
+}
+
 async function loadTicket() {
     try {
         ticket = await apiRequest("GET", "/tickets/" + ticketId);
@@ -189,12 +227,71 @@ async function loadTicket() {
     content.hidden = false;
 }
 
+assigneeSelect.addEventListener("change", validateAssignee);
+
+deadlineInput.addEventListener("input", () => {
+    showFieldError(deadlineField, deadlineHint, "", DEADLINE_HINT);
+});
+
+deadlineInput.addEventListener("blur", () => validateDeadline);
+
+justificationInput.addEventListener("input", () => {
+    showFieldError(justificationField, justificationHint, "", getJustificationCounter());
+});
+
+deadlineInput.addEventListener("blur", () => validateJustification);
+
+planForm.addEventListener("submit", async (ev) => {
+    ev.preventDefault();
+
+    const isAssigneeValid = validateAssignee();
+    const isDeadlineValid = validateDeadline();
+    const isJustificationValid = validateJustification();
+
+    if (!isAssigneeValid || !isDeadlineValid || !isJustificationValid) {
+        focusFirstError();
+        return;
+    }
+
+    saveButton.disabled = true;
+
+    try {
+        await apiRequest("PUT", "/tickets/" + ticket.id + "/plan", {
+            assignee_id: assigneeSelect.value,
+            deadline: new Date(deadlineInput.value).toISOString(),
+            priority: prioritySelect.value,
+            justification: justificationInput.value.trim()
+        });
+
+        sessionStorage.setItem("toast", ticket.status === "NEW" ? "Исправление запланировано" : "План изменён");
+       
+        window.location.href = "ticket.html?id=" + ticket.id;
+    } catch (error) {
+        const data = error.data || {};
+
+        saveButton.disabled = false;
+
+        if (error.status === 400 && data.assignee_id) {
+            showFieldError(assigneeField, assigneeHint, "Выберите разработчика этого ПО", ASSIGNEE_HINT);
+            focusFirstError();
+        } else if (error.status === 400 && data.deadline){
+            showFieldError(deadlineField, deadlineHint, "Дедлайн не может быть в прошлом", DEADLINE_HINT);
+            focusFirstError();
+        } else if (error.status === 409) {
+            showToast("Тикет уже взят в работу, план не изменён", "error");
+        } else {
+            handleError(error);
+        }
+    }
+
+});
+
 async function start() {
     app = await initPage("bugs");
 
     if (!app) {
         return;
-    }
+    }    
 
     backButton.href = "ticket.html?id=" + ticketId;
     cancelButton.href = "ticket.html?id=" + ticketId;
