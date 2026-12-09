@@ -74,9 +74,9 @@
     background-color: var(--color-bg-surface-raised);
     padding: var(--spacing-sm) var(--spacing-md);
     border-radius: var(--radius-md);
-    color: var(--color-bg-surface-raised);
+    color: var(--color-text-secondary);
     gap: var(--spacing-2xs);
-    font: var(--color-text-secondary);
+    font: var(--font-body-small);
 }
 
 .project-plate-value {
@@ -94,4 +94,69 @@
     flex-direction: column;
     gap: 10px;
     font: var(--font-body-small);
+}
+
+.project-search {
+    margin-top: var(--spacing-lg);
+}
+
+.module-panel, .module-list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-sm);
+}
+
+.module-description, .module-note {
+    font: var(--font-body-small);
+    color: var(--color-text-secondary);
+}
+
+.member-list {
+    gap: var(--spacing-md);
+    min-width: 0;
+}
+
+.member-info {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    gap: var(--spacing-2xs);
+    min-width: 0;
+}
+
+.member-card {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-md);
+}
+
+.member-role {
+    cursor: default;
+}
+
+.member-name {
+    font: var(--font-body-medium);
+}
+
+.member-email {
+    font: var(--font-body-small);
+    color: var(--color-text-secondary);
+}
+
+.module-item {
+    display: flex;
+    flex-direction: column;
+    background-color: var(--color-bg-surface-raised);
+    padding: var(--spacing-sm) var(--spacing-md);
+    border-radius: var(--radius-md);
+    gap: var(--spacing-2xs);
+    overflow-wrap: anywhere;
+}
+
+.temp-password {
+    background-color: var(--color-bg-surface-raised);
+    font: var(--font-h3);
+    border-radius: var(--radius-md);
+    overflow-wrap: anywhere;
+    padding: var(--spacing-sm) var(--spacing-md);
 }
