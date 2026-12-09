@@ -83,7 +83,7 @@ function renderInfo() {
         "Создан: " + formatDate(ticket.created_at),
     ];
 
-    if (ticket.modile_name) {
+    if (ticket.modUle_name) {
         place.push("Модуль: " + ticket.module_name);
     }
 
@@ -157,6 +157,64 @@ function renderFiles() {
     });
 }
 
+function renderComment(comment) {
+    const item = commentTemplate.content.cloneNode(true);
+    const tag = item.querySelector(".badge");
+
+    item.querySelector(".avatar").textContent = getInitials(comment.author_full_name);
+    item.querySelector(".comment-author").textContent = comment.author_full_name;
+    item.querySelector(".comment-time").textContent = formatDate(comment.created_at);
+    item.querySelector(".comment-text").textContent = comment.text;
+
+    if (comment.kind !== "USER") {
+        tag.textContent = commentKindNames[comment.kind];
+        tag.classList.add(commentKindClasses[comment.kind]);
+        tag.hidden = false;
+    }
+
+    commentList.append(item);
+    noComments.hidden = true;
+}
+
+function renderComments() {
+    commentList.replaceChildren();
+    noComments.hidden = ticket.comments.length > 0;
+    ticket.comments.forEach(renderComment);
+}
+
+function updateCommentForm() {
+    const length = commentInput.value.length;
+    const tooLong = length > MAX_COMMENT;
+
+    commentCount.textContent = length + " / " + MAX_COMMENT;
+    commentField.classList.toggle("field-error", tooLong);
+    commentError.hidden = !tooLong;
+    sendButton.disabled = commentInput.value.trim() === "" || tooLong;
+}
+
+async function sendComment() {
+    sendButton.disabled = true;
+
+    try {
+        const comment = await apiRequest("POST", "/tickets/" + ticketId + "/comments", {
+            text: commentInput.value.trim()
+        });
+
+        renderComment(comment);
+        commentInput.value = "";
+    } catch (error) {
+        if (error.status) {
+            handleError(error);
+    } else {
+        showToast("Не удалось отправить комментарий", "error");
+    }
+    }
+    updateCommentForm();
+}
+
+commentInput.addEventListener("input", updateCommentForm);
+sendButton.addEventListener("click", sendComment);
+
 async function start() {
     app = await initPage("bugs");
 
@@ -165,6 +223,7 @@ async function start() {
     renderInfo();
     renderReturnNote();
     renderFiles();
+    renderComments();
     ticketBlock.hidden = false;
 }
 
