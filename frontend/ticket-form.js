@@ -110,6 +110,36 @@ function validateForm() {
     return !firstError;
 }
 
+function showServerErrors(data) {
+    const errors = data || {};
+
+    if (errors.title) {
+        showFieldError(titleField, titleHint, "Заполните поле", getTitleCounter());
+    }
+
+    if (errors.description) {
+        showFieldError(descriptionField, descriptionHint, "Заполните поле", "");
+    }
+
+    if (errors.reproduction_steps) {
+        showFieldError(stepsField, steps0Hint, "Заполните поле", "");
+    }
+
+    if (errors.module_id) {
+        showToast("Модуль не найден, обновите страницу", "error");
+    }
+
+    if (errors.attachment_ids) {
+        showFilesError("Файлы устарели: уберите их и прикрепите заново");
+    }
+
+    const firstError = ticketForm.querySelector(".field-error .field-input");
+
+    if (firstError) {
+        firstError.focus();
+    }
+}
+
 function fillSelects(modules, moduleId, priority) {
     moduleSelect.replaceChildren(new Option(project.name, ""));
 
@@ -192,6 +222,7 @@ async function uploadAttachment(file) {
 function updateSaveButton() {
     saveButton.disabled = uploading > 0;
 }
+
 async function addFiles(chosen) {
     showFilesError("");
     
@@ -256,6 +287,33 @@ async function loadModules() {
     } catch (error) {
         showToast("Не удалось загрузить модули", "error");
         return [];
+    }
+}
+
+async function deleteNewFiles() {
+    for (const file of files) {
+        if (file.isNew) {
+            await deleteAttachment(file);
+        }
+    }
+}
+
+function leave() {
+    if (isDirty) {
+        cancelDialog.showModal();
+    } else {
+        window.location.href = getBackUrl();
+    }
+}
+
+function getPayload() {
+    return {
+        title: titleInput.value.trim(),
+        description: descriptionInput.value.trim(),
+        reproduction_steps: stepsInput.value.trim(),
+        module_id: moduleSelect.value || null,
+        priority: prioritySelect.value,
+        attachment_ids: files.map((file) => file.id)
     }
 }
 
@@ -342,13 +400,6 @@ stepsInput.addEventListener("input", () => {
     showFieldError(stepsField, stepsHint, "", "");
 });
 
-
-    
-ticketForm.addEventListener("submit", (ev) => {
-    ev.preventDefault();
-    console.log(validateForm());
-})
-
 fileInput.addEventListener("change", () => {
     const chosen = Array.from(fileInput.files);
 
@@ -377,6 +428,66 @@ dropzone.addEventListener("drop", (ev) => {
     addFiles(Array.from(ev.dataTransfer.files));
 });
 
+backButton.addEventListener("click", (ev) => {
+    ev.preventDefault();
+    leave();
+});
+
+cancelButton.addEventListener("click", (ev) => {
+    ev.preventDefault();
+    leave();
+});
+
+stayButton.addEventListener("click", (ev) => {
+    ev.preventDefault();
+    cancelButton.close();
+});
+
+leaveButton.addEventListener("click", async () => {
+    leaveButton.disabled = true;
+    await deleteNewFiles();
+    window.location.href = getBackUrl();
+});
+
+ticketForm.addEventListener("submit", async (ev) => {
+    ev.preventDefault();
+    
+    if (uploading > 0 || !validateForm()) {
+        return;
+    }
+
+    saveButton.disabled = true;
+
+    try {
+        if (ticket) {
+            await apiRequest("PUT", "/tickets/" + ticket.id, getPayload());
+
+            sessionStorage.setItem("toast", "Изменения сохранены");
+            window.location.href = "ticket.html?id=" + ticket.id;
+        } else {
+            const created = await apiRequest("POST", "/tickets/", 
+                { project_id: project.id, ...getPayload()}
+            );
+
+            sessionStorage.setItem("toast", "Тикет BUG-" + created.number + " создан");
+            window.location.href = "ticket.html?id=" + created.id;
+        }
+    } catch(error) {
+        saveButton.disabled = false;
+
+        if(error.status === 400) {
+            showServerErrors(error.data);
+        } else if (error.status === 409 && ticket) {
+            await deleteNewFiles();
+            sessionStorage.setItem("commentDraft", descriptionInput.value.trim());
+            window.location.href = "ticket.html?id=" + ticket.id;
+        } else {
+            handleError(error);
+        }
+    }
+});
+
+
 
 async function start() {
     app = await initPage("bugs");
@@ -393,8 +504,5 @@ async function start() {
         await loadCreate();        
     }
 }
-
-
-
 
 start();
