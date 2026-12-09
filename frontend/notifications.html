@@ -22,12 +22,40 @@
                     Отметить все прочитанными
                 </button>
             </div>
-        </div>
-        <div class="panel notifications-empty notifications-error" id="load-error" hidden>
-        </div>
-    </main>
-    <template id="notifications-template">
+            <div class="panel notifications-list" id="list"></div>
+        
+            <div class="panel notifications-empty" id="empty" hidden>
+                <div class="empty">
+                    <span class="empty-icon"><span class="icon icon-bell"></span></span>
+                    <p class="empty-title">Уведомлений пока нет</p>
+                    <p class="empty-text">Здесь появятся уведомления по вашим тикетам и ПО</p>
+                </div>
+            </div>
 
+            <div class="notifications-pager" id="pager">
+                <button class="btn btn-secondary" type="button" id="prev-btn">Назад</button>
+                <p class="notifications-page" id="page-info"></p>
+                <button class="btn btn-secondary" type="button" id="next-btn">Далее</button>
+                
+            </div>
+        </div>
+
+        <div class="panel notifications-empty notifications-error" id="load-error" hidden>
+                <div class="empty">
+                    <span class="empty-icon"><span class="icon icon-alert"></span></span>
+                    <p class="empty-title">Не удалось загрузить уведомления</p>
+                    <p class="empty-text">Проверьте связь и попробуйте ещё раз</p>
+                </div>
+                <button class="btn btn-secondary" type="button" id="retry-btn">Повторить</button>
+            </div>
+    </main>
+    <template id="notification-template">
+        <button class="notifications" type="button">
+            <span class="notifications-body">
+                <span class="notification-text"></span>
+                <span class="notification-meta"></span>
+            </span>
+        </button>
     </template>
     <script src="api.js"></script>
     <script src="app.js"></script>
