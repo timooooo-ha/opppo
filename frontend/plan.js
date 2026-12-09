@@ -47,3 +47,10 @@ const ticketId = getParam("id");
 let app = null;
 let ticket = null;
 let project = null;
+
+function showMessage(title, text) {
+    messageTitle.textContent = title;
+    messageText.textContent = text;
+    content.hidden = true;
+    messageBlock.hidden = false;
+}
