@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Создание тикета - Трекер багов</title>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@200..800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="tokens.css">
+    <link rel="stylesheet" href="components.css">
+    <link rel="stylesheet" href="ticket-form.css">
+</head>
+<body>
+    <div id="app-header"></div>
+    <main class="page"> 
+        <div class="form-head">
+            <a class="btn btn-secondary" href="bugs.html">
+                <span class="icon icon-arrow-left"></span>
+                <span id="back-text">Назад к списку багов</span>
+            </a>
+            <p class="breadcrumbs" id="breadcrumbs">Список багов / Создание тикета</p>
+            <h1 class="page-title" id="page-title">Создание тикета</h1>
+        </div>
+        <div class="columns" id="content">
+            <div class="columns-main">
+            </div>
+            <div class="columns-side">
+            </div>
+        </div>
+        <div class="panel form-message" id="message" hidden>
+
+        </div>
+    </main>
+    <dialog class="dialog" id="cancel-dialog">
+
+    </dialog>
+    <template id="file-template">
+
+    </template>
+    <script src="api.js"></script>
+    <script src="app.js"></script>
+    <script src="ticket-form.js"></script>
+</body>
