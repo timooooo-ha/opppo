@@ -128,6 +128,41 @@ linkInput.addEventListener("blur", validateLink);
 versionInput.addEventListener("blur", validateVersion);
 noteInput.addEventListener("input", validateNote);
 
+fixForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
+
+    const isLinkValid = validateLink();
+    const isVersionValid = validateVersion();
+    const isNoteValid = validateNote();
+
+    if (!isLinkValid || !isVersionValid || !isNoteValid) {
+        return;
+    }
+
+    sendButton.disabled = true;
+
+    try {
+        await apiReuest("POST", "/tickets/" + ticketId + "/fix", {
+            fixed_in_version: versionInput.value.trim(),
+            fix_link: linkInput.value.trim(),
+            note: noteInput.value.trim() || null
+        });
+
+        sessionStorage.setItem("toast", "Отправлено на проверку. Автор тикета получил уведомление");
+        window.location.href = "ticket.html?id=" + ticketId;
+    } catch (error) {
+        if (error.status === 400 && error.data && error.data.fix_link) {
+            showFieldError(linkField, linkHint, "Ссылка должна вести в репозиторий " + repository, "");
+        } else if (error.status === 409) {
+            showToast("Тикет уже изменён другим пользователем", "error");
+        } else {
+            handleError(error);
+        }
+
+        sendButton.disabled = false;
+    }
+});
+
 async function start() {
     app = await initPage("bugs");
 
