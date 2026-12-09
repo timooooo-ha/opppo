@@ -77,7 +77,7 @@ let ticketProject = null;
 
 function renderInfo() {
     const place = ["ПО: " + ticketProject.name];
-    const preople = [
+    const people = [
         "Автор: " + ticket.author_full_name,
         "Ответственный: " + (ticket.assignee_full_name || "не назначен"),
         "Создан: " + formatDate(ticket.created_at),
@@ -95,9 +95,66 @@ function renderInfo() {
     statusBadge.className = "badge badge-" + ticket.status.toLowerCase().replace("_","-");
     priorityBadge.textContent = priorityNames[ticket.priority];
     priorityBadge.className = "priority priority-" + ticket.priority.toLowerCase();
-    peopleText.textContent = preople.join(" · ");
+    peopleText.textContent = people.join(" · ");
     descriptionText.textContent = ticket.description;
     stepsText.textContent = ticket.reproduction_steps;
+}
+
+function formatSize(bytes) {
+    if (bytes < 1024 * 1024) {
+        return Math.max(1, Math.round(bytes / 1024)) + " КБ";
+    }
+
+    return (bytes / 1024 / 1024).toFixed(1).replace(".",",") + " МБ";
+}
+
+function renderReturnNote() {
+    const reasons = ticket.comments.filter((comment) => comment.kind === "RETURN_REASON");
+
+    returnNote.hidden = ticket.status !== "RETURNED" || reasons.length === 0;
+
+    if (!returnNote.hidden) {
+        returnText.textContent = reasons[reasons.length - 1].text;
+    }
+}
+
+async function openFile(file) {
+    const tab = window.open("", "_blank");
+
+    try {
+        const response = await fetch(API_URL + "/attachments/" + file.id, {
+            headers: {Authorization: "Bearer " + localStorage.getItem("token")}
+        });
+
+        if (!response.ok) {
+            throw new Error("Ошибка запроса " + response.status);
+        }
+
+        const blob = await response.blob();
+
+        tab.location.href = URL.createObjectURL(blob);
+    } catch (error) {
+        tab.close();
+        showToast("Не удалось открыть вложение", "error");
+    }
+}
+
+function renderFiles() {
+    fileList.replaceChildren();
+    noFiles.hidden = ticket.attachments.length > 0;
+
+    ticket.attachments.forEach((file) => {
+        const button = document.createElement("button");
+        const icon = document.createElement("span");
+
+        button.type = "button";
+        button.className = "ticket-file";
+        icon.className = "icon icon-paperclip";
+        button.append(icon, file.file_name + " · " + formatSize(file.size_bytes));
+        button.addEventListener("click", () => openFile(file));
+        fileList.append(button);
+
+    });
 }
 
 async function start() {
@@ -106,6 +163,8 @@ async function start() {
     ticket = await apiRequest("GET", "/tickets/" + ticketId);
     ticketProject = app.projects.find((item) => item.id === ticket.project_id);
     renderInfo();
+    renderReturnNote();
+    renderFiles();
     ticketBlock.hidden = false;
 }
 
