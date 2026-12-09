@@ -14,7 +14,7 @@
     <main class="page"> 
         <p class="breadcrumbs">Рабочая область / Уведомления</p>
         <h1 class="page-title">Уведомления</h1>
-        <div class="notifications" id="content">
+        <div class="notifications" id="content" hidden>
             <div class="notifications-toolbar">
                 <p class="notifications-count" id="unread-count"></p>
                 <button class="btn btn-secondary" type="button" id="read-all-btn">
@@ -24,7 +24,7 @@
             </div>
             <div class="panel notifications-list" id="list"></div>
         
-            <div class="panel notifications-empty" id="empty">
+            <div class="panel notifications-empty" id="empty" hidden>
                 <div class="empty">
                     <span class="empty-icon"><span class="icon icon-bell"></span></span>
                     <p class="empty-title">Уведомлений пока нет</p>
@@ -40,7 +40,7 @@
             </div>
         </div>
 
-        <div class="panel notifications-empty notifications-error" id="load-error">
+        <div class="panel notifications-empty notifications-error" id="load-error" hidden>
                 <div class="empty">
                     <span class="empty-icon"><span class="icon icon-alert"></span></span>
                     <p class="empty-title">Не удалось загрузить уведомления</p>
