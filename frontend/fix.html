@@ -25,11 +25,50 @@
 
         <div class="columns" id="content" hidden="hidden">
             <div class="columns-main">
-
+                <form action="" class="panel ticket-panel action-form" id="fix-form" novalidate="novalidate">
+                    <h2 class="panel-title" id="ticket-title"></h2>
+                    <div class="field" id="link-field">
+                        <label for="link" class="field-label">Ссылка на коммит / MR *</label>
+                        <input type="url" class="field-input" id="link">
+                        <p class="field-hint" id="link-hint"></p>
+                    </div>
+                    <div class="field" id="version-field">
+                        <label for="version" class="field-label">Версия релиза *</label>
+                        <input type="text" class="field-input" id="version" maxlength="30">
+                        <p class="field-hint" id="version-hint">Например 1.4.2</p>
+                    </div>
+                    <div class="field" id="note-field">
+                        <label for="note" class="field-label">Пояснение к исправлению (необязательно)</label>
+                        <textarea id="note" class="field-input field-textarea"></textarea>
+                        <p class="field-hint" id="note-hint">0 / 2000</p>
+                    </div>
+                    <div class="action-plate">
+                        <p class="action-plate-label">Статус после сохранения</p>
+                        <p>На проверке</p>
+                    </div>
+                    <button class="btn btn-primary" type="submit" id="send-btn">
+                        Отправить на проверку
+                    </button>
+                    <a class="btn btn-secondary" id="cancel-btn">Отмена</a>
+                </form>
             </div>
 
             <div class="columns-side">
-
+                <section class="panel ticket-panel">
+                    <h2 class="panel-title">Тикет</h2>
+                    <div class="ticket-plan-row">
+                        <span class="ticket-plan-label">Статус сейчас:</span>
+                        <span class="ticket-plan-value" id="curren-status"></span>
+                    </div>
+                    <div class="ticket-plan-row">
+                        <span class="ticket-plan-label">Автор::</span>
+                        <span class="ticket-plan-value" id="curren-author"></span>
+                    </div>
+                    <div class="ticket-plan-row">
+                        <span class="ticket-plan-label">Дедлайн:</span>
+                        <span class="ticket-plan-value" id="curren-deadline"></span>
+                    </div>
+                </section>
             </div>
         </div>
 
