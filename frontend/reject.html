@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Отклонение тикета</title>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@200..800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="tokens.css">
+    <link rel="stylesheet" href="components.css">
+    <link rel="stylesheet" href="ticket.css">
+    <link rel="stylesheet" href="ticket-action.css">
+</head>
+<body>
+    <div id="app-header"></div>
+    <main class="page">
+        <div class="ticket-head">
+            <a class="btn btn-secondary" id="back-btn">
+                <span class="icon icon-arrow-left"></span>
+                Назад к карточке
+            </a>
+            <p class="breadcrumbs" id="breadcrumbs">Список багов</p>
+            <h1 class="page-title">Отклонение тикета</h1>
+        </div>
+        <div class="columns" id="content">
+            <div class="columns-main">
+                <form class="panel ticket-panel action-form" id="reject-form" novalidate>
+                    <h2 class="panel-title" id="ticket-title"></h2>
+                    <div class="field" id="reason-field">
+                        <label class="field-label" for="reason">Причина *</label>
+                        <select class="field-input field-select" id="reason" required
+                        aria-describedby="reason-hint">
+                        </select>
+                        <p class="field-hint" id="reason-hint"></p>
+                    </div>
+                    <div class="field" id="duplicate-field">
+                        <label class="field-label" for="duplicate">ID исходного тикета</label>
+                        <input class="field-input" type="text" id="duplicate" placeholder="BUG - ..."
+                        aria-describedby="duplicate-hint">
+                        <p class="field-hint" id="duplicate-hint">Номер тикета этого ПО, например BUG-12</p>
+                    </div>
+                    <div class="field" id="comment-field">
+                        <label class="field-label" for="comment">Комментарий для автора *</label>
+                        <textarea class="field-input field-textarea" id="comment" maxlength="2000"
+                        required aria-describedby="comment-hint"></textarea>
+                        <p class="field-hint" id="comment-hint">0 / 2000</p>
+                    </div>
+                    <div class="action-plate">
+                        <p class="action-plate-label">Статус после сохранения</p>
+                        <p>Отклонен (конечный статус, вернуть в работу нельзя)</p>
+                    </div>
+                    <button class="btn btn-danger" type="submit" id="reject-btn" disabled>
+                        Отклонить тикет
+                    </button>
+                    <a class="btn btn-secondary" id="cancel-btn">Отмена</a>
+                </form>
+            </div>
+            <div class="columns-side">
+                <section class="panel ticket-panel">
+                    <h2 class="panel-title">Тикет</h2>
+                    <div class="ticket-plan-row">
+                        <span class="ticket-plan-label">Статус сейчас:</span>
+                        <span class="ticket-plan-value" id="current-status"></span>
+                    </div>
+                    <div class="ticket-plan-row">
+                        <span class="ticket-plan-label">Автор:</span>
+                        <span class="ticket-plan-value" id="author"></span>
+                    </div>
+                    <p class="ticket-meta">Автор получит уведомление с причиной</p>
+                </section>
+            </div>
+        </div>
+        <div class="panel ticket-state" id="message">
+            <div class="empty">
+                <span class="empty-icon"><span class="icon icon-alert"></span></span>
+                <p class="empty-title" id="message-title"></p>
+                <p class="empty-text" id="message-text"></p>
+            </div>
+            <a class="btn btn-secondary" id="message-link">Назад к карточке</a>
+        </div>
+    </main>
+    <script src="api.js"></script>
+    <script src="app.js"></script>
+    <script src="reject.js"></script>
+</body>
+</html>
