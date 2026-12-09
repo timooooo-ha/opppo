@@ -59,6 +59,7 @@ let project = null;
 let ticket = null;
 let files = [];
 let isDirty = false;
+let uploading = 0;
 
 function getBackUrl() {
     return ticketId ? "ticket.html?id=" + ticketId : "bugs.html";
@@ -153,6 +154,82 @@ function renderFiles() {
     }
 }
 
+function checkFile(file) {
+    const extension = file.name.split(".").pop().toLowerCase();
+
+    if (!ALLOWED_EXTENSIONS.includes(extension)) {
+        return "Тип файла не поддерживается";
+    }
+
+    if (file.size > MAX_FILE_SIZE) {
+        return "Файл больше 20 МБ";
+    }
+
+    return "";
+}
+
+async function uploadAttachment(file) {
+    const form = new FormData();
+    
+    form.append("file", file);
+
+    const response = await fetch(API_URL + "/attachments", {
+        method: "POST",
+        headers: { Authorization: "Bearer " + localStorage.getItem("token") },
+        body: form
+    });
+
+    if (!response.ok) {
+        const error = new Error("Ошибка запроса" + response.status);
+
+        error.status = response.status;
+        throw error;
+    }
+
+    return response.json();
+}
+
+function updateSaveButton() {
+    saveButton.disabled = uploading > 0;
+}
+async function addFiles(chosen) {
+    showFilesError("");
+    
+    for (const file of chosen) {
+        if (files.length >= MAX_FILES) {
+            showFilesError("Не больше 10 файлов");
+            break;
+        }
+
+        const problem = checkFile(file);
+
+        if (problem) {
+            showFilesError(file.name + ": " + problem);
+            continue;
+        }
+
+        uploading++;
+
+        try {
+            const saved = await uploadAttachment(file);
+
+            files.push({...saved, isNew: true});
+            isDirty = true;
+            renderFiles();
+        } catch (error) {
+            if (error.status === 401) {
+                logout();
+                return;
+            }
+
+            showFieldError(file.name + ": не удалось загрузить")
+        }
+
+        uploading--;
+        updateSaveButton();
+    }
+}
+
 async function deleteAttachment(file) {
     try {
         await apiRequest("DELETE", "/attachments/" + file.id);
@@ -172,6 +249,7 @@ async function removeFile(file) {
         await deleteAttachment(file);
     }
 }
+
 async function loadModules() {
     try {
         return await apiRequest("GET", "/projects/" + project.id + "/modules");
@@ -271,8 +349,33 @@ ticketForm.addEventListener("submit", (ev) => {
     console.log(validateForm());
 })
 
+fileInput.addEventListener("change", () => {
+    const chosen = Array.from(fileInput.files);
 
+    fileInput.value = "";
+    addFiles(chosen);
+});
 
+dropzone.addEventListener("dragover", (ev) => {
+    ev.preventDefault();
+    dropzone.classList.add("dropzone-zctive");
+});
+
+dropzone.addEventListener("dragleave", () => {
+    dropzone.classList.remove("dropzone-zctive");
+});
+
+dropzone.addEventListener("drop", (ev) => {
+    ev.preventDefault();
+    dropzone.classList.remove("dropzone-zctive");
+
+    if (fileInput.disabled) {
+        showFilesError("Не больше 10 файлов");
+        return;
+    }
+
+    addFiles(Array.from(ev.dataTransfer.files));
+});
 
 
 async function start() {
