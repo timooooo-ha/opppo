@@ -69,6 +69,27 @@ function renderTicket() {
     deadlineText.textContent = ticket.deadline ? formatDate(ticket.deadline) : "-";
 }
 
+function updateReason() {
+    reasonCount.textContent = reasonInput.value.length + " / " + MAX_REASON;
+    returnButton.disabled = reasonInput.value.trim() === "" || reasonInput.value.length > MAX_REASON;
+}
+
+function validateReason() {
+    let error = "";
+
+    if (reasonInput.value.trim() === "") {
+        error = "Укажите причину возврата";
+    } else if (reasonInput.value.length > MAX_REASON) {
+        error = "Не больше " + MAX_REASON + " символов";
+    }
+
+    reasonField.classList.toggle("field-error", error !== "");
+    reasonError.textContent = error;
+    reasonError.hidden = error === "";
+
+    return error === "";
+}
+
 async function loadTicket() {
     try {
         ticket = await apiRequest("GET", "/tickets/" + ticketId);
@@ -106,6 +127,11 @@ backButton.addEventListener("click", (event) => {
     }
 });
 cancelButton.addEventListener("click", () => showMode(false));
+
+reasonInput.addEventListener("input", () => {
+    updateReason();
+    validateReason();
+});
 
 async function start() {
     app = await initPage("bugs");
