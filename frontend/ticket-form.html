@@ -24,12 +24,55 @@
             <div class="columns-main">
                 <form class="panel form-panel" id="ticket-form" novalidate>
                     <h2 class="panel-title" id="form-title">Новый тикет</h2>
+                    
                     <div class="field" id="title-field">
                         <label class="field-label" for="title">Название *</label>
                         <input class="field-input" type="text" id="title" maxlength="200" placeholder="Кратко: что сломано">
                         <p class="field-hint" id="title-hint">0 / 200</p>
                     </div>
-                </form>
+
+                    <div class="field" id="description-field">
+                        <label class="field-label" for="description">Описание</label>
+                        <textarea class="field-input" id="description" maxlength="5000" 
+                            placeholder="Что сломано и что ожидалось"></textarea>
+                        <p class="field-hint" id="description-hint" hidden></p>
+                    </div>
+                    
+                    <div class="field" id="module-field">
+                        <label class="field-label" for="module">ПО / модуль (модуль необязателен) *</label>
+                        <select class="field-input field-select" id="module"></select>
+                        <p class="field-hint" id="module-hint" hidden>ПО изменить нелья, модуль можно</p>
+                    </div>
+
+                    <div class="files">
+                        <p class="field-label">Прикрепить логи, скриншоты (необязательно)</p>
+                        <label class="dropzone" id="dropzone" for="file-input">
+                            <span class="icon icon-upload"></span>
+                            <span>Перетащите файлы сюда или нажмите «Прикрепить файл»</span>
+                            <span class="dropzone-hint">png, jpg, gif, txt, log, zip · до 20 МБ · не больше 10 файлов</span>
+                        </label>
+                        <input type="file" id="file-input" multiple
+                            accept=".png, .jpg, .gif, .txt, .log, .zip" hidden>
+                        <p class="files-error" id="files-error" hidden></p>
+                        <div class="file-list" id="file-list"></div>
+                    </divd>
+
+                    <div class="field" id="steps-field">
+                        <label class="field-label" for="steps">Шаги воспроизведения *</label>
+                        <textarea class="field-input" id="steps" maxlength="5000" 
+                            placeholder="1. ..."></textarea>
+                        <p class="field-hint" id="steps-hint" hidden></p>
+                    </div>
+
+                    <div class="field" id="priority-field">
+                        <label class="field-label" for="priority">Приоритет (необязательно)</label>
+                        <select class="field-input field-select" id="priority"></select>
+                        <p class="field-hint" id="priority-hint">Предварительный: окончательный задаёт тимлид</p>
+                    </div>
+
+
+
+                </form>                
             </div>
             <div class="columns-side">
             </div>
@@ -42,8 +85,15 @@
 
     </dialog>
     <template id="file-template">
-
+        <div class="file-chip">
+            <span class="icon icon-paperclip"></span>
+            <span class="file-name"></span>
+            <button class="file-remove" type="button" aria-label="Убрать файл">
+                <span class="icon icon-x"></span>
+            </button>
+        </div>
     </template>
+
     <script src="api.js"></script>
     <script src="app.js"></script>
     <script src="ticket-form.js"></script>

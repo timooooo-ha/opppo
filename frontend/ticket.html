@@ -11,7 +11,9 @@
 </head>
 <body>
     <div id="app-header"></div>
+
     <main class="page">
+
         <div class="ticket-head">
             <a href="bugs.html" class="btn btn-secondary">
                 <span class="icon icon-arrow-left"></span>
@@ -20,12 +22,16 @@
             <p class="breadcrumbs" id="breadcrumbs">Список багов</p>
             <h1 class="page-title">Карточка бага</h1>
         </div>
+
         <div class="columns" id="ticket" hidden="hidden">
+
             <div class="columns-main">
+
                 <section class="panel ticket-panel ticket-return" id="return-note" hidden="hidden">
                     <h2 class="panel-title">Причина возврата</h2>
                     <p class="ticket-text" id="return-text"></p>
                 </section>
+
                 <section class="panel ticket-panel">
                     <h2 class="panel-title">Информация о баге</h2>
                     <p class="ticket-heading" id="ticket-title"></p>
@@ -42,15 +48,121 @@
                     <p class="ticket-text" id="ticket-steps"></p>
                 </section>
 
+                <section class="panel ticket-panel">
+                    <h2 class="panel-title">Вложения</h2>
+                    <p class="ticket-meta" id="no-files" hidden="hidden">Вложений нет</p>
+                    <div class="ticket-files" id="files"></div>
+                </section>
+
+                <section class="panel ticket-panel ticket-comments">
+                    <h2 class="panel-title">Комментарии</h2>
+                    <p class="ticket-meta" id="no-comments" hidden="hidden">Комменатриев пока нет</p>
+                    <div class="ticket-comment-list" id="comments"></div>
+                    <div class="field" id="comment-field">
+                        <label for="comment-input" class="field-label">Написать комментарий</label>
+                        <textarea id="comment-input" class="field-input field-textarea" placeholder="Уточнение, вопрос или ход работы"></textarea>
+                        <p class="field-hint" id="comment-count">0 / 2000</p>
+                        <p class="field-hint" id="comment-error" hidden="hidden">Не больше 2000 символов</p>
+                    </div>
+                    <button class="btn btn-primary ticket-send" type="button" id="send-btn" disabled="disabled">
+                        Отправить
+                    </button>
+                </section>
+
+                <section class="panel ticket-panel">
+                    <h2 class="panel-title">История</h2>
+                    <div class="ticket-rows" id="history"></div>
+                </section>
+
             </div>
-            <div class="columns-side"></div>
+
+        <div class="columns-side">
+
+            <section class="panel ticket-panel ticket-actions">
+                <h2 class="panel-title">Действия</h2>
+                <a  class="btn btn-secondary" id="edit-btn" hidden="hidden">Изменить</a>
+                <a  class="btn btn-primary" id="verify-btn" hidden="hidden">
+                    <span class="icon icon-check"></span>
+                    Зафиксировать результат проверки
+                </a>
+                <button class="btn btn-primary" type="button" id="start-btn" hidden="hidden">
+                    Взять в работу
+                </button>
+                <a  class="btn btn-primary" id="fix-btn" hidden="hidden">
+                    <span class="icon icon-check"></span>
+                    Отметить исправленным
+                </a>
+                <a  class="btn btn-primary" id="plan-btn" hidden="hidden">
+                    <span class="icon icon-calendar"></span>
+                    <span id="plan-btn-text">Запланировать исправление</span>
+                </a>
+                <a  class="btn btn-danger" id="reject-btn" hidden="hidden">
+                    <span class="icon icon-x"></span>
+                    Отклонить
+                </a>
+                <p class="ticket-meta" id="no-actions" hidden="hidden">
+                    Для вашей роли или текущего статуса действий нет. Можно оставить комментарий
+                </p>
+            </section>
+
+            <section class="panel ticket-panel">
+                <h2 class="panel-title">План и исправление</h2>
+                <p class="ticket-meta" id="no-plan" hidden="hidden">Исправление ещё не запланировано</p>
+                <div class="ticket-rows" id="plan"></div>
+            </section>
+
         </div>
-        <div class="panel ticket-state" id="not-found" hidden="hidden"></div>
-        <div class="panel ticket-state" id="load-error" hidden="hidden"></div>
+
+        </div>
+
+        <div class="panel ticket-state" id="not-found" hidden="hidden">
+                <div class="empty">
+                <span class="empty-icon"><span class="icon icon-alert"></span></span>
+                <p class="empty-title">Тикет не найден или нет доступа</p>
+                <p class="empty-text">Проверьте ссылку или откройте тикет из списка</p>
+            </div>
+            <a href="bugs.html" class="btn btn-primary">Перейти к списку багов</a>
+        </div>
+
+        <div class="panel ticket-state" id="load-error" hidden="hidden">
+                <div class="empty">
+                <span class="empty-icon"><span class="icon icon-alert"></span></span>
+                <p class="empty-title">Не удалось загрузить карточку</p>
+                <p class="empty-text">Проверьте связь и попробуйте ещё раз</p>
+            </div>
+            <button class="btn btn-secondary" type="button" id="retry-btn">Повторить</button>
+        </div>
+
     </main>
-    <template id="comment-template"></template>
-    <template id="history-template"></template>
-    <template id="plan-template"></template>
+
+    <template id="comment-template">
+        <div class="comment">
+            <span class="avatar"></span>
+            <div class="comment-body">
+                <div class="comment-head">
+                    <span class="comment-author"></span>
+                    <span class="comment-time"></span>
+                    <span class="badge" hidden="hidden"></span>
+                </div>
+                <p class="ticket-text comment-text"></p>
+            </div>
+        </div>
+    </template>
+
+    <template id="history-template">
+        <div class="history-item">
+            <p class="history-time"></p>
+            <p class="history-text"></p>
+        </div>
+    </template>
+
+    <template id="plan-template">
+        <div class="ticket-plan-row">
+            <span class="ticket-plan-label"></span>
+            <span class="ticket-plan-value"></span>
+        </div>
+    </template>
+
     <script src="api.js"></script>
     <script src="app.js"></script>
     <script src="ticket.js"></script>

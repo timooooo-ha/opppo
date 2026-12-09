@@ -1,0 +1,96 @@
+.ticket-head {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--spacing-sm);
+}
+
+.ticket-head .breadcrumbs {
+    margin-bottom: 0;
+}
+
+.ticket-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.ticket-return {
+    border-color: var(--color-border-error);
+}
+
+.ticket-text {
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+}
+
+.ticket-heading {
+    font: var(--font-h2);
+}
+
+.ticket-divider {
+    width: 100%;
+    height: 1px;
+    margin: 0;
+    border: none;
+    background-color: var(--color-border-strong);
+}
+
+.ticket-label {
+    font: var(--font-label);
+}
+
+.ticket-files {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--spacing-xs);
+}
+
+.ticket-comments {
+    gap: var(--spacing-md);
+}
+
+.ticket-comment-list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-md);
+}
+
+.ticket-send {
+    align-self: flex-start;
+}
+
+.ticket-rows {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.ticket-actions {
+    gap: var(--spacing-sm);
+}
+
+.ticket-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin-top: var(--spacing-lg);
+    padding-bottom: var(--spacing-xl);
+}
+
+.ticket-plan-row {
+    display: flex;
+    gap: var(--spacing-xs);
+    font: var(--font-body-small);
+}
+
+.ticket-plan-label {
+    flex-shrink: 0;
+    color: var(--color-text-secondary);
+}
+
+.ticket-plan-value {
+    flex: 1;
+    overflow-wrap: anywhere;
+}
+
