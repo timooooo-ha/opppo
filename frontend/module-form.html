@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Добавление модуля</title>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@200..800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="tokens.css">
+    <link rel="stylesheet" href="components.css">
+    <link rel="stylesheet" href="project.css">
+</head>
+<body>
+    <div id="app-header"></div>
+    <main class="page">
+        <a class="btn btn-secondary back-link" id="back-link">
+            <span class="icon icon-arrow-left"></span>
+            Назад к ПО
+        </a>
+        <p class="breadcrumbs" id="crumbs"></p>
+        <h1 class="page-title">Добавление модуля</h1>
+        <div class="columns" id="form-content">
+            <div class="columns-main">
+                <form class="panel project-form" id="module-form" novalidate>
+                    <h2 class="panel-title">Новый модуль</h2>
+                    <div class="field" id="name-field">
+                        <label class="field-label" for="name">Название модуля *</label>
+                        <input class="field-input" type="text" id="name"
+                        maxlength="100" required aria-describedby="name-hint">
+                        <p class="field-hint" id="name-hint">Уникально внутри ПО, до 100 символов</p>
+                    </div>
+                    <div class="field">
+                        <label class="field-label" for="description">Описание</label>
+                        <textarea class="field-input field-textarea" id="description"></textarea>
+                        <button class="btn btn-primary" id="save-btn" type="submit" disabled>
+                            Сохранить
+                        </button>
+                        <button class="btn btn-secondary" id="cancel-btn" type="button">
+                            Отмена
+                        </button>
+                    </div>
+                </form>
+            </div>
+            <aside class="columns-side">
+                <div class="panel project-info">
+                    <h2 class="panel-title" id="side-title"></h2>
+                    <p class="info-row">
+                        <span class="info-label">Модули сейчас:</span>
+                        <span id="modules-now">-</span>
+                    </p>
+                    <p class="info-label">Новый модуль появится в списке модулей ПО.</p>
+                </div>
+            </aside>
+        </div>
+    </main>
+    <dialog class="dialog" id="cancel-dialog">
+        <h2 class="dialog-title">Закрыть без сохранения?</h2>
+        <p class="dialog-text">Введенные данные будут потеряны</p>
+        <form>
+            <button class="btn btn-secondary">Вернуться к форме</button>
+            <a class="btn btn-danger" id="cancel-confirm">
+                Закрыть без сохранения
+            </a>
+        </form>
+    </dialog>
+    <script src="api.js"></script>
+    <script src="app.js"></script>
+    <script src="projects.js"></script>
+</body>
+</html>
