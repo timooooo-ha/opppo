@@ -31,13 +31,13 @@
                     <div class="field">
                         <label class="field-label" for="description">Описание</label>
                         <textarea class="field-input field-textarea" id="description"></textarea>
-                        <button class="btn btn-primary" id="save-btn" type="submit" disabled>
-                            Сохранить
-                        </button>
-                        <button class="btn btn-secondary" id="cancel-btn" type="button">
-                            Отмена
-                        </button>
                     </div>
+                    <button class="btn btn-primary" id="save-btn" type="submit" disabled>
+                        Сохранить
+                    </button>
+                    <button class="btn btn-secondary" id="cancel-btn" type="button">
+                        Отмена
+                    </button>
                 </form>
             </div>
             <aside class="columns-side">
@@ -55,7 +55,7 @@
     <dialog class="dialog" id="cancel-dialog">
         <h2 class="dialog-title">Закрыть без сохранения?</h2>
         <p class="dialog-text">Введенные данные будут потеряны</p>
-        <form>
+        <form class="dialog-actions" method="dialog">
             <button class="btn btn-secondary">Вернуться к форме</button>
             <a class="btn btn-danger" id="cancel-confirm">
                 Закрыть без сохранения
@@ -64,6 +64,6 @@
     </dialog>
     <script src="api.js"></script>
     <script src="app.js"></script>
-    <script src="projects.js"></script>
+    <script src="module-form.js"></script>
 </body>
 </html>
