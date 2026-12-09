@@ -80,6 +80,54 @@ async function loadTicket() {
     content.hidden = false;
 }
 
+function showFieldError(field, hint, error, normalText) {
+    field.classList.toggle("field-error", error !== "");
+    hint.textContent = error || normalText;
+}
+
+function validateLink() {
+    const link = linkInput.value.trim();
+    let error = "";
+
+    if (link === "") {
+        error = "Заполните поле";
+    } else if (!link.toLowerCase().startsWith(repository.toLowerCase() + "/")) {
+        error = "Ссылка должна вести в репозиторий " + repository;
+    }
+
+    showFieldError(linkField, linkHint, error, getRepositoryHint());
+
+    return error === "";
+}
+
+function validateVersion() {
+    const error = versionInput.value.trim() === "" ? "Заполните поле" : "";
+
+    showFieldError(versionField, versionHint, error, VERSION_HINT);
+    return error === "";
+}
+
+function validateNote() {
+    const counter = noteInput.value.length + " / " + MAX_NOTE;
+    const error = noteInput.value.length > MAX_NOTE ? counter + " · Не больше 2000 символов" : "";
+
+    showFieldError(noteField, noteHint, error, counter);
+
+    return error === "";
+}
+
+linkInput.addEventListener("input", () => {
+    showFieldError(linkField, linkHint, "", getRepositoryHint());
+});
+
+versionInput.addEventListener("input", () => {
+    showFieldError(versionField, versionHint, "", VERSION_HINT);
+});
+
+linkInput.addEventListener("blur", validateLink);
+versionInput.addEventListener("blur", validateVersion);
+noteInput.addEventListener("input", validateNote);
+
 async function start() {
     app = await initPage("bugs");
 
