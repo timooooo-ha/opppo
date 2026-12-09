@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Запланировать исправление - Трекер багов</title>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@200..800&display=swap">
+    <link rel="stylesheet" href="tokens.css">
+    <link rel="stylesheet" href="components.css">
+    <link rel="stylesheet" href="ticket.css">
+    <link rel="stylesheet" href="ticket-action.css">
+</head>
+<body>
+    <div id="app-header"></div>
+    <main class="page">
+
+        <div class="ticket-head">
+            <a id="back-btn" class="btn btn-secondary">
+                <span class="icon icon-arrow-left"></span>
+                Назад к карточке
+            </a>
+            <p class="breadcrumbs" id="breadcrumbs">Список багов</p>
+            <h1 class="page-title">Запланировать исправление</h1>
+        </div>
+
+        <div class="columns" id="content" hidde="hidden">
+            <div class="columns-main">
+                <form class="panel ticket-panel action-form" id="plan-form" novalidate="novalidate">
+                    
+                    <h2 class="panel-title" id="ticket-title"></h2>
+                    
+                    <div class="field" id="assignee-field">
+                        <label for="assignee" class="field-label">Ответственный разработчик *</label>
+                        <select class="field-input field-select" id="assignee"></select>
+                        <p class="field-hint" id="assignee-hint">Только разработчики этого ПО</p>
+                        <p class="field-hint" id="no-developers">
+                            В ПО нет разработчиков. <a id="project-link">Добавьте разработчика в ПО</a>
+                        </p>
+                    </div>
+                    
+                    <div class="field" id="deadline-field">
+                        <label for="deadline" class="field-label">Дедлайн (дата и время) *</label>
+                        <input type="datetime-local" class="field-input" id="deadline">
+                        <p class="field-hint" id="deadline-hint">Не в прошлом</p>
+                    </div>
+                    
+                    <div class="field" id="justification-field">
+                        <label for="justification" class="field-label">Обоснование срока и приоритета *</label>
+                        <textarea id="justification" class="field-input field-textarea" maxlength="2000"></textarea>
+                        <p class="field-hint" id="justification-hint">0 / 2000</p>
+                    </div>
+                    
+                    <div class="field">
+                        <label for="priority" class="field-label">Приоритет *</label>
+                        <select class="field-input field-select" id="priority"></select>
+                    </div>
+
+                    <div class="action-plate">
+                        <p class="action-plate-label">Статус после сохранения</p>
+                        <p id="status-after"></p>
+                    </div>
+                    
+                    <button class="btn btn-primary" type="submit" id="save-btn">Сохранить</button>
+                    
+                    <a class="btn btn-secondary" id="cancel-btn">Отмена</a>
+                
+                </form>
+            </div>
+
+            <div class="columns-side">
+                <section class="panel ticket-panel">
+                    
+                    <h2 class="panel-title">Тикет</h2>
+                    
+                    <div class="ticket-plan-row">
+                        <span class="ticket-plan-label">Статус сейчас:</span>
+                        <span class="ticket-plan-value" id="current-status"></span>
+                    </div>
+                    
+                    <div class="ticket-plan-row">
+                        <span class="ticket-plan-label">Автор:</span>
+                        <span class="ticket-plan-value" id="author"></span>
+                    </div>
+                    
+                    <div class="ticket-plan-row">
+                        <span class="ticket-plan-label">Модуль:</span>
+                        <span class="ticket-plan-value" id="module"></span>
+                    </div>
+                    
+                    <p class="ticket-meta">Приоритет от тестировщика предварительный, здесь его утверждают или меняют.</p>
+                </section>
+            </div>
+        </div>
+
+        <div class="panel ticket-state" id="message" hidden="hidden">
+                <div class="empty">
+                <span class="empty-icon"><span class="icon icon-alert"></span></span>
+                <p class="empty-title" id="message-title"></p>
+                <p class="empty-text" id="message-text"></p>
+            </div>
+            <a id="message-link" class="btn btn-secondary">Назад к карточке</a>
+        </div>
+
+
+    </main>
+
+    <script src="api.js"></script>
+    <script src="app.js"></script>
+    <script src="plan.js"></script>
+
+</body>
+</html>>
