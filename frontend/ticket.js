@@ -370,15 +370,26 @@ async function startWork() {
     loadTicket();
 }
 
-commentInput.addEventListener("input", updateCommentForm);
-sendButton.addEventListener("click", sendComment);
-startButton.addEventListener("click", startWork);
+function showState(block){
+    ticketBlock.hidden = block !== ticketBlock;
+    notFound.hidden = block !== notFound;
+    loadError.hidden = block !== loadError;
+}
 
+async function loadTicket() {
+    try {
+        ticket = await apiRequest("GET", "/tickets/" + ticketId);
+    } catch (error) {
+        if (error.status === 401) {
+            logout();
+        } else if (error.status === 403 || error.status === 404) {
+            showState(notFound);
+        } else {
+            showState(loadError);
+        }
+        return;
+    }
 
-async function start() {
-    app = await initPage("bugs");
-
-    ticket = await apiRequest("GET", "/tickets/" + ticketId);
     ticketProject = app.projects.find((item) => item.id === ticket.project_id);
     renderInfo();
     renderReturnNote();
@@ -387,7 +398,27 @@ async function start() {
     renderHistory();
     renderPlan();
     renderActions();
-    ticketBlock.hidden = false;
+    showState(ticketBlock);
+}
+
+commentInput.addEventListener("input", updateCommentForm);
+sendButton.addEventListener("click", sendComment);
+startButton.addEventListener("click", startWork);
+retryButton.addEventListener("click", loadTicket);
+
+async function start() {
+app = await initPage("ticket");
+
+if (!app) {
+    return;
+}
+
+if (!ticketId) {
+    showState(notFound);
+    return;
+}
+
+loadTicket();
 }
 
 
