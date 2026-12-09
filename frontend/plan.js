@@ -10,16 +10,16 @@ const titleText = document.getElementById('ticket-title');
 const planForm = document.getElementById('plan-form');
 
 const assigneeField = document.getElementById('assignee-field');
-const assigneeSelect = document.getElementById('link');
-const assigneeHint = document.getElementById('link-hint');
+const assigneeSelect = document.getElementById('assignee');
+const assigneeHint = document.getElementById('assignee-hint');
 
 const noDevelopers = document.getElementById('no-developers');
 const projectLink = document.getElementById('project-link');
 
 
-const deadlineField = document.getElementById('link-field');
-const deadlineInput = document.getElementById('assignee');
-const deadlineHint = document.getElementById('assignee-hint');
+const deadlineField = document.getElementById('deadline-field');
+const deadlineInput = document.getElementById('deadline');
+const deadlineHint = document.getElementById('deadline-hint');
 
 const justificationField = document.getElementById('justification-field');
 const justificationInput = document.getElementById('justification');
@@ -106,7 +106,7 @@ async function fillDevelopers() {
         const text = developer.full_name + " . " + count + " " +
             plural(count, "открытый тикет", "открытых тикета", "открытых тикетов");
         
-            assigneeSelect.append(new Option(text, developer.user_id));
+        assigneeSelect.append(new Option(text, developer.user_id));
     }
 
     assigneeSelect.value = ticket.assignee_id || "";
@@ -118,15 +118,94 @@ async function fillDevelopers() {
 }
 
 function renderTicket() {
+    const isNew = ticket.status === "NEW";
 
+    const page = isNew ? "Запланировать исправление" : "Изменить план";
+
+    document.title = page + " BUG-" + ticket.number + " - Трекер багов";
+    pageTitle.textContent = page;
+        
+    breadcrumbs.textContent = "Список багов / BUG-" + ticket.number + " / " + page;
+    titleText.textContent = "BUG-" + ticket.number + " · " + ticket.title;
+    
+    statusText.textContent = statusNames[ticket.status];
+    
+    authorText.textContent = ticket.author_full_name;
+    moduleText.textContent = ticket.module_name || "не указан";
+
+    statusAfter.textContent = isNew 
+        ? "Назначен (сейчас «Новый»)"
+        : "Не меняется (сейчас «" + statusNames[ticket.status] + "»";
+    
+    
+    deadlineInput.min = toLocalInput(new Date());
+
+    deadlineInput.value = ticket.deadline ? toLocalInput(new Date(ticket.deadline)) : "";
+
+    justificationInput.value = ticket.plan_justification || "";
+    justificationHint.textContent = getJustificationCounter();
+
+    Object.keys(priorityNames).forEach((code) => {
+        prioritySelect.append(new Option(priorityNames[code], code));
+    });
+
+    prioritySelect.value = ticket.priority;
 }
 
 async function loadTicket() {
+    try {
+        ticket = await apiRequest("GET", "/tickets/" + ticketId);
+    } catch (error) {
+        if (error.status === 401) {
+            logout();
+        } else if (error.status === 403 || error.status === 404) {
+            showMessage("Тикет не найден или нет доступа", "Проверьте ссылку или откройте тикет из списка");       
+        } else {
+            showMessage("Не удалось загрузить тикет", "Проверьте связь и обновите страницу");
+        }
 
+        return;
+    }
+
+    project = app.projects.find((item) => item.id === ticket.project_id);
+    
+    
+    const canPlan = project.current_user_role === "LEAD" && PLAN_STATUSES.includes(ticket.status);
+
+    if (!canPlan) {
+        showMessage("Действие недоступно", "Статус тикета: «" + statusNames[ticket.status] 
+            + "» Планирует тимлид ПО, пока тикет «Новый», «Назначен», или «Возвращён».");
+        return;
+    }
+
+    try {
+        await fillDevelopers();
+    } catch (error) {
+        showMessage("Не удалось загрузить разработчиков", "Проверьте связь и обновите страницу");
+        return;
+    }
+
+    renderTicket();
+    content.hidden = false;
 }
 
 async function start() {
+    app = await initPage("bugs");
 
+    if (!app) {
+        return;
+    }
+
+    backButton.href = "ticket.html?id=" + ticketId;
+    cancelButton.href = "ticket.html?id=" + ticketId;
+    messageLink.href = "ticket.html?id=" + ticketId;
+
+    if(!ticketId) {
+        showMessage("Тикет не найден или нет доступа", "Проверьте ссылку или откройте тикет из списка");
+        return;
+    }
+
+    loadTicket();
 }
 
 start();
