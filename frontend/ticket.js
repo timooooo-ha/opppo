@@ -75,11 +75,37 @@ let app = null;
 let ticket = null;
 let ticketProject = null;
 
+function renderInfo() {
+    const place = ["ПО: " + ticketProject.name];
+    const preople = [
+        "Автор: " + ticket.author_full_name,
+        "Ответственный: " + (ticket.assignee_full_name || "не назначен"),
+        "Создан: " + formatDate(ticket.created_at),
+    ];
+
+    if (ticket.modile_name) {
+        place.push("Модуль: " + ticket.module_name);
+    }
+
+    document.title = "BUG-" + ticket.number + " - Трекер багов";
+    breadcrumbs.textContent = "Список багов / BUG-" + ticket.number;
+    titleText.textContent = "BUG-" + ticket.number + " · " + ticket.title;
+    placeText.textContent = place.join(" · ");
+    statusBadge.textContent = statusNames[ticket.status];
+    statusBadge.className = "badge badge-" + ticket.status.toLowerCase().replace("_","-");
+    priorityBadge.textContent = priorityNames[ticket.priority];
+    priorityBadge.className = "priority priority-" + ticket.priority.toLowerCase();
+    peopleText.textContent = preople.join(" · ");
+    descriptionText.textContent = ticket.description;
+    stepsText.textContent = ticket.reproduction_steps;
+}
+
 async function start() {
     app = await initPage("bugs");
 
     ticket = await apiRequest("GET", "/tickets/" + ticketId);
     ticketProject = app.projects.find((item) => item.id === ticket.project_id);
+    renderInfo();
     ticketBlock.hidden = false;
 }
 
