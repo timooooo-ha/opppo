@@ -267,6 +267,68 @@ function renderHistory() {
     });
 }
 
+function isOverdue(item) {
+    return new Date(item.deadline) < new Date() && !FINISHED_STATUSES.includes(item.status);
+}
+
+function addPlanRow(label, value, href) {
+    const row = planTemplate.content.firstElementChild.cloneNode(true);
+    const valueBox = row.querySelector(".ticket-plan-value");
+
+    row.querySelector(".ticket-plan-label").textContent = label;
+
+    if (href) {
+        const link = document.createElement("a");
+
+        link.href = href;
+        link.textContent = value;
+
+        if (href.startsWith("http")) {
+            link.target = "_blank";
+        }
+
+        valueBox.append(link);
+    } else {
+        valueBox.textContent = value;
+    }
+
+    planList.append(row);
+
+    return row;
+}
+
+function renderPlan() {
+    planList.replaceChildren();
+
+    if (ticket.deadline && isOverdue(ticket)) {
+        addPlanRow("Просрочен:", formatDate(ticket.deadline)).classList.add("ticket-overdue");
+    } else if (ticket.deadline) {
+        addPlanRow("Дедлайн:", formatDate(ticket.deadline));
+    }
+
+    if (ticket.plan_justification) {
+        addPlanRow("Обоснование:", ticket.plan_justification);
+    }
+
+    if (ticket.fixed_in_version) {
+        addPlanRow("Версия с исправлением:", ticket.fixed_in_version);
+    }
+
+    if (ticket.fix_link) {
+        addPlanRow("Коммит/MR:", ticket.fix_link.replace("https://",""), ticket.fix_link);
+    }
+
+    if (ticket.reject_reason) {
+        addPlanRow("Отклонён:", rejectReasonNames[ticket.reject_reason]);
+    }
+
+    if (ticket.duplicate_of_id) {
+        addPlanRow("Исходный тикет:", "открыть", "ticket.html?id=" + ticket.duplicate_of_id);
+    }
+
+    noPlan.hidden = planList.children.length > 0;
+}
+
 commentInput.addEventListener("input", updateCommentForm);
 sendButton.addEventListener("click", sendComment);
 
@@ -280,7 +342,11 @@ async function start() {
     renderFiles();
     renderComments();
     renderHistory();
+    renderPlan();
     ticketBlock.hidden = false;
 }
+
+
+
 
 start();
