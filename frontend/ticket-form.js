@@ -90,7 +90,7 @@ async function start() {
         backButton.href = "ticket.html?id=" + ticketId;
     } else {
         await loadCreate();
-        backButton.href = "bugs.html=";
+        backButton.href = "bugs.html";
     }
 }
 
