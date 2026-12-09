@@ -1,0 +1,118 @@
+.form-head {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--spacing-sm);
+}
+
+.form-head .breadcrumbs {
+    margin-bottom: 0;
+}
+
+.form-panel {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-md);
+}
+
+.files {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-xs);
+}
+
+.dropzone {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    padding: var(--spacing-md) var(--spacing-lg);
+    border: 1px dashed var(--color-border-strong);
+    border-radius: var(--radius-md);
+    font: var(--font-body-small);
+    text-align: center;
+    background-color: var(--color-bg-surface-raised);
+    cursor: pointer;
+}
+
+.dropzone:hover {
+    border-color: var(--color-bg-surface-focus);
+}
+
+.dropzone-hint {
+    color: var(--color-text-secondary);
+}
+
+.files-error {
+    font: var(--font-body-small);
+    color: var(--color-text-error);
+}
+
+.file-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--spacing-xs);
+}
+
+.file-chip {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-xs);
+    padding: var(--spacing-xs) var(--spacing-sm);
+    border-radius: var(--radius-md);
+    font: var(--font-body-small);
+    background-color: var(--color-bg-input);
+}
+
+.file-remove {
+    display: flex;
+    padding: 0;
+    border: none;
+    background-color: transparent;
+    cursor: pointer;
+}
+
+.form-plate {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-2xs);
+    padding: var(--spacing-sm) var(--spacing-md);
+    border-radius: var(--radius-md);
+    font: var(--font-body-medium);
+    background-color: var(--color-bg-surface-raised);
+}
+
+.form-plate-label {
+    font: var(--font-label);
+    color: var(--color-text-secondary);
+}
+
+.info-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.info-row {
+    display: flex;
+    gap: var(--spacing-xs);
+    font: var(--font-body-small);
+}
+
+.info-label {
+    flex-shrink: 0;
+    color: var(--color-text-secondary);
+}
+
+.info-note {
+    font: var(--font-body-small);
+    color: var(--color-text-secondary);
+}
+
+.form-message {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin-top: var(--spacing-lg);
+    padding-bottom: var(--spacing-xl);
+}
