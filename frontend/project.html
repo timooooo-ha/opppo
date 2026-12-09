@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Э16</title>
+    <title>ПО - трекер багов</title>
     <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@200..800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="tokens.css">
     <link rel="stylesheet" href="components.css">
@@ -13,17 +13,83 @@
     <div id="app-header"></div>
     <main class="page">
         <a class="btn btn-secondary back-link" href="projects.html">
-            <span class="icon icon-arrow-left" href="projects.html"></span>
+            <span class="icon icon-arrow-left"></span>
             Назад к списку ПО
         </a>
         <p class="breadcrumbs" id="crumbs">Рабочая область / ПО и модули</p>
         <h1 class="page-title" id="title">какое то по</h1>
         <p class="page-subtitle" id="subtitle"></p>
         <p class="project-message" id="message" hidden></p>
-        <div id="content" hidden>
-
+        <div id="content">
+            <div class="field project-search">
+                <label class="field-label" for="search">Поиск участника</label>
+                <input class="field-input" type="search" id="search"
+                 placeholder="Имя или email">
+            </div>
+            <div class="project-toolbar">
+                <p class="project-count" id="members-count"></p>
+                <a class="btn btn-secondary" id="add-module">
+                    <span class="icon icon-plus"></span>
+                    Добавить модуль
+                </a>
+                <a class="btn btn-primary" id="add-member">
+                    <span class="icon icon-plus"></span>
+                    Добавить участника
+                </a>
+            </div>
+            <div class="columns">
+                <div class="columns-main member-list" id="member-list">
+                </div>
+                <aside class="columns-side">
+                    <div class="panel module-panel">
+                        <h2 class="panel-title">Модули ПО</h2>
+                        <div class="module-list" id="module-list"></div>
+                        <p class="module-note" id="module-empty">
+                            Модулей пока нет
+                        </p>
+                        <p class="module-note">
+                            Модуль выбирается при 
+                            создании тикета и в фильтре списка.
+                        </p>
+                    </div>
+                </aside>
+            </div>
         </div>
     </main>
+    <template id="member-card">
+        <section class="panel member-card">
+            <span class="avatar"></span>
+            <div class="member-info">
+                <p class="member-name">fhrufhure</p>
+                <p class="member-email">fjreofijoerj</p>
+            </div>
+            <span class="chip member-role"></span>
+            <button class="btn btn-ghost member-reset" type="button" hidden>Сбросить пароль</button>
+        </section>
+    </template>
+    <template id="module-item">
+        <div class="module-item">
+            <p class="module-name">gregw</p>
+            <p class="module-description"></p>
+        </div>
+    </template>
+    <dialog class="dialog" id="reset-dialog">
+        <h2 class="dialog-title" id="reset-text">Сбросить пароль</h2>
+        <p class="dialog-text" method="dialog"></p>
+        <form>
+            <button class="btn btn-secondary">Отмена</button>
+            <button class="btn btn-danger" type="button" id="reset-confirm">Сбросить пароль</button>
+        </form>
+    </dialog>
+    <dialog class="dialog" id="password-dialog">
+        <h2 class="dialog-title" id="password-title"></h2>
+        <p class="dialog-text">Передайте пароль участнику. При входе система предложит его сменить.</p>
+        <p class="temp-password" id="temp-password"></p>
+        <form class="dialog-actions" method="dialog">
+            <button class="btn btn-secondary" type="button" id="copy-btn">Скопировать</button>
+            <button class="btn btn-primary">Готово</button>
+        </form>
+    </dialog>
     <script src="api.js"></script>
     <script src="app.js"></script>
     <script src="project.js"></script>
