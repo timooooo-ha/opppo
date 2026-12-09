@@ -28,13 +28,13 @@ async function openNotification(item) {
         } catch (error) {
             console.warn("Не удалось отметить прочитанным", error);
         }
+    }
 
-        if (item.ticket_id) {
-            window.location.href = "ticket.html?id=" + item.ticket_id;
-        } else if (item.project_id) {
-            localStorage.setItem("projectId", item.project_id);
-            window.location.href = "bugs.html";
-        }
+    if (item.ticket_id) {
+        window.location.href = "ticket.html?id=" + item.ticket_id;
+    } else if (item.project_id) {
+        localStorage.setItem("projectId", item.project_id);
+        window.location.href = "bugs.html";
     }
 }
 
