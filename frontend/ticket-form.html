@@ -20,6 +20,7 @@
             <p class="breadcrumbs" id="breadcrumbs">Список багов / Создание тикета</p>
             <h1 class="page-title" id="page-title">Создание тикета</h1>
         </div>
+        
         <div class="columns" id="content">
             <div class="columns-main">
                 <form class="panel form-panel" id="ticket-form" novalidate>
@@ -70,19 +71,55 @@
                         <p class="field-hint" id="priority-hint">Предварительный: окончательный задаёт тимлид</p>
                     </div>
 
+                    
+                    <div class="form-plate">
+                        <p class="form-plate-label">Статус после сохранения</p>
+                        <p id="status-after">Новый</p>
+                    </div>
 
+                    <button class="btn btn-primary" type="submit" id="save-btn">Сохранить</button>
+                    <button class="btn btn-secondary" type="button" id="cancel-btn">Отмена</button>
 
                 </form>                
             </div>
             <div class="columns-side">
+                <section class="panel info-panel">
+                    <h2 class="panel-title">Тикет</h2>
+                    <div class="info-row">
+                        <span class="info-label" id="info-sataus-label">Статус после создания:</span>
+                        <span id="info-sataus">Новый</span>
+                    </div>
+
+                    <div class="info-row">
+                        <span class="info-label">ПО:</span>
+                        <span id="info-project"></span>
+                    </div>
+
+                    <div class="info-row">
+                        <span class="info-label">Роль:</span>
+                        <span id="info-role">Тестировщик</span>
+                    </div>
+                    <p class="info-note">Поля со * обязательны.</p>
+                </section>
             </div>
         </div>
+        
         <div class="panel form-message" id="message" hidden>
-
+            <div class="empty">
+                <span class="icon empty-icon"><span class="icon icon-alert"></span></span>
+                <p class="empty-title" id="message-title"></p>
+                <p class="empty-text" id="message-text"></p>
+                <a class="btn btn-secondary" id="message-link" href="bugs.html">Назад</a>
+            </div>
         </div>
     </main>
     <dialog class="dialog" id="cancel-dialog">
-
+        <h2 class="dialog-title">Закрыть без сохранения?</h2>
+        <p class="dialog-text">Введённые данные будут утеряны</p>
+        <div class="dialog-actions">
+            <button class="btn btn-primary" type="button" id="stay-btn">Вернуться к форме</button>
+            <button class="btn btn-danger" type="button" id="leave-btn">Закрыть без сохранения</button>
+        </div>
     </dialog>
     <template id="file-template">
         <div class="file-chip">
