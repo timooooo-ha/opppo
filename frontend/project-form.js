@@ -84,7 +84,7 @@ function leaveProjectForm() {
         cancelDialog.showModal();
     }
     else {
-        window.location.href = "projects.html";
+        window.location.href = "project.html?id" + encodeURIComponent(project.id);
     }
 }
 

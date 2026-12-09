@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>member-form</title>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@200..800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="tokens.css">
+    <link rel="stylesheet" href="components.css">
+    <link rel="stylesheet" href="project.css">
+</head>
+<body>
+    <div id="app-header"></div>
+    <main class="page">
+        <a class="btn btn-secondary back-link" href="projects.html">
+            <span class="icon icon-arrow-left"></span>
+            Назад к списку ПО
+        </a>
+        <p class="breadcrumbs" id="crumbs"></p>
+        <h1 class="page-title">Добавление участника</h1>
+        <div class="columns" id="form-content">
+            <div class="columns-main">
+                <form class="panel project-form" id="member-form" novalidate>
+                    <h2 class="panel-title">Новый участник</h2>
+                    <div class="field" id="email-field">
+                        <label class="field-label" for="email">Email *</label>
+                        <input class="field-input" type="email" id="email" maxlength="255"
+                        required aria-describedby="email-hint"></input>
+                        <p class="field-hint" id="email-hint">Введите Email</p>
+                    </div>
+                    <div>
+                        <label class="field-label" for="role"></label>
+                        <select class="field-input field-select">
+                            <option value="DEVELOPER">Разработчик</option>
+                            <option value="TESTER">Тестировщик</option>
+                        </select>
+                    </div>
+                    <div class="field" id="name-field">
+                        <label class="field-label"></label>
+                        <input class="field-input" type="text" id="full-name" maxlength="150"
+                        aria-describedby="name-hint">
+                        <p class="field-hint" id="name-hint">Обязательно для нового пользователя, до 150 символов</p>
+                    </div>
+                    <div class="project-plate">
+                        <p>После сохранения</p>
+                        <p class="project-plate-value" id="plate-text"></p>
+                    </div>
+                    <button class="btn btn-primary" type="submit" id="add-btn" disabled>
+                        Добавить
+                    </button>
+                    <button class="btn btn-secondary" type="button" id="cancel-btn">
+                        Отмена
+                    </button>
+                </form>
+            </div>
+            <aside class="columns-side">
+                <div class="panel project-info">
+                    <h2 class="panel-title" id="side-title"></h2>
+                    <p class="info-row">
+                        <span class="info-label">Участников:</span>
+                        <span id="count-all">-</span>
+                    </p>
+                    <p class="info-row">
+                        <span class="info-label">Разработчиков:</span>
+                        <span id="count-dev">-</span>
+                    </p>
+                    <p class="info-row">
+                        <span class="info-label">Тестировщиков:</span>
+                        <span id="count-testers">-</span>
+                    </p>
+                    <p class="info-row">
+                        Если человек уже есть в системе, он получит
+                            роль в этом ПО, без создания новой учетной записи.
+                    </p>
+                </div>
+            </aside>
+        </div>
+    </main>
+    <dialog class="dialog" id="cancel-dialog">
+        <h2 class="dialog-title">Закрыть без сохранения</h2>
+        <p class="dialog-text">Введенные данные буду потеряны</p>
+        <form class="dialog-actions" method="dialog">
+            <button class="">Вернуться к форме</button>
+            <a class="btn btn-danger" id="cancel-confirm">
+                Закрыть бех сохранения
+            </a>
+        </form>
+    </dialog>
+    <script src="api.js"></script>
+    <script src="app.js"></script>
+    <script src="projects.js"></script>
+</body>
+</html>
