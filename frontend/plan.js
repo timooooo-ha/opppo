@@ -1,0 +1,49 @@
+const content = document.getElementById('content');
+const messageBlock = document.getElementById('message');
+const messageTitle = document.getElementById('message-title');
+const messageText = document.getElementById('message-text');
+const messageLink = document.getElementById('message-link');
+const backButton = document.getElementById('back-btn');
+const breadcrumbs = document.getElementById('breadcrumbs');
+const pageTitle = document.getElementById('page-title');
+const titleText = document.getElementById('ticket-title');
+const planForm = document.getElementById('plan-form');
+
+const assigneeField = document.getElementById('assignee-field');
+const assigneeSelect = document.getElementById('link');
+const assigneeHint = document.getElementById('link-hint');
+
+const noDevelopers = document.getElementById('no-developers');
+const projectLink = document.getElementById('project-link');
+
+
+const deadlineField = document.getElementById('link-field');
+const deadlineInput = document.getElementById('assignee');
+const deadlineHint = document.getElementById('assignee-hint');
+
+const justificationField = document.getElementById('justification-field');
+const justificationInput = document.getElementById('justification');
+const justificationHint = document.getElementById('justification-hint');
+
+const prioritySelect = document.getElementById('priority');
+
+const statusAfter = document.getElementById('status-after');
+
+const statusText = document.getElementById('current-status');
+const authorText = document.getElementById('author');
+const moduleText = document.getElementById('module');
+
+const saveButton = document.getElementById('save-btn');
+const cancelButton = document.getElementById('cancel-btn');
+
+MAX_JUSTIFICATION = 2000;
+const PLAN_STATUSES = ["NEW", "ASSIGNED", "RETURNED"];
+const FINISHED_STATUSES = ["CLOSED", "REJECTED"];
+const ASSIGNEE_HINT = "Только разработчики этого ПО";
+const DEADLINE_HINT = "Не в прошлом";
+
+const ticketId = getParam("id");
+
+let app = null;
+let ticket = null;
+let project = null;
