@@ -329,8 +329,51 @@ function renderPlan() {
     noPlan.hidden = planList.children.length > 0;
 }
 
+function renderActions() {
+    const role = ticketProject.current_user_role;
+    const current = ticket.status;
+    const isAuthor = ticket.author_id === app.user.id;
+    const isAssignee = ticket.assignee_id === app.user.id;
+    const buttons = [editButton, verifyButton, startButton, fixButton, planButton, rejectButton];
+
+    editButton.href = "ticket-form.html?id=" + ticket.id;
+    verifyButton.href = "verify.html?id=" + ticket.id;
+    fixButton.href = "fix.html?id=" + ticket.id;
+    planButton.href = "plan.html?id=" + ticket.id;
+    rejectButton.href = "reject.html?id=" + ticket.id;
+
+    editButton.hidden = !(role === "TESTER" && isAuthor && current === "NEW");
+    verifyButton.hidden = !(role === "TESTER" && current === "IN_REVIEW");
+    startButton.hidden = !(role === "DEVELOPER" && isAssignee && ["ASSIGNED", "RETURNED"].includes(current));
+    fixButton.hidden = !(role === "DEVELOPER" && isAssignee && current === "IN_PROGRESS");
+    planButton.hidden = !(role === "LEAD" && ["NEW","ASSIGNED","RETURNED"].includes(current));
+    rejectButton.hidden = !(role === "LEAD" && ["NEW","ASSIGNED"].includes(current));
+    planButtonText.textContent = current === "NEW" ? "Запланировать исправление" : "Изменить план";
+    noActions.hidden = buttons.some((button) => !button.hidden);
+}
+
+async function startWork() {
+    startButton.disabled = true;
+
+    try {
+        await apiRequest("POST", "/tickets/" + ticketId + "/start");
+        showToast("Тикет взят в работу", "success");
+    } catch (error) {
+        if (error.status === 409) {
+            showToast("Тикет уже изменён другим пользователем", "error");
+    } else {
+        handleError(error);
+    }
+}
+
+    startButton.disabled = false;
+    loadTicket();
+}
+
 commentInput.addEventListener("input", updateCommentForm);
 sendButton.addEventListener("click", sendComment);
+startButton.addEventListener("click", startWork);
+
 
 async function start() {
     app = await initPage("bugs");
@@ -343,6 +386,7 @@ async function start() {
     renderComments();
     renderHistory();
     renderPlan();
+    renderActions();
     ticketBlock.hidden = false;
 }
 
