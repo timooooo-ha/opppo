@@ -61,6 +61,10 @@ let project = null;
 let ticket = null;
 let files = [];
 
+function getBackUrl() {
+    return ticketId ? "ticket.html?id=" + ticketId : "bugs.html";
+}
+
 
 function formatSize(bytes) {
     if (bytes < 1024 * 1024) {
@@ -85,12 +89,12 @@ async function start() {
         return;
     }
 
+    backButton.href = getBackUrl();
+
     if (ticketId) {
         await loadEdit();
-        backButton.href = "ticket.html?id=" + ticketId;
     } else {
-        await loadCreate();
-        backButton.href = "bugs.html";
+        await loadCreate();        
     }
 }
 
