@@ -46,6 +46,21 @@
     gap: var(--spacing-xs);
 }
 
+.ticket-file {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-xs);
+    padding: var(--spacing-xs) var(--spacing-sm);
+    border: none;
+    border-radius: var(--radius-md);
+    background-color: var(--color-bg-input);
+    cursor: pointer; 
+}
+
+.ticket-file:hover {
+    background-color: var(--color-bg-button-secondary-hover);
+}
+
 .ticket-comments {
     gap: var(--spacing-md);
 }
