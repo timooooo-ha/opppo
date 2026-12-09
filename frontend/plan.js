@@ -94,3 +94,39 @@ async function countOpenTickets(userId) {
     
     return result.items.filter((item) => !FINISHED_STATUSES.includes(item.status)).length;
 }
+
+async function fillDevelopers() {
+    const members = await apiRequest("GET", "/projects/" + project.id + "/members");
+    const developers = members.filter((member) => member.role === "DEVELOPER");
+
+    assigneeSelect.replaceChildren(new Option("Выберите разработчика", ""));
+
+    for (const developer of developers) {
+        const count = await countOpenTickets(developer.user_id);
+        const text = developer.full_name + " . " + count + " " +
+            plural(count, "открытый тикет", "открытых тикета", "открытых тикетов");
+        
+            assigneeSelect.append(new Option(text, developer.user_id));
+    }
+
+    assigneeSelect.value = ticket.assignee_id || "";
+    projectLink.href = "project.html?id=" + project.id;
+    noDevelopers.hidden = developers.length > 0;
+    assigneeHint.hidden = developers.length === 0;
+    saveButton.disabled = developers.length === 0;
+
+}
+
+function renderTicket() {
+
+}
+
+async function loadTicket() {
+
+}
+
+async function start() {
+
+}
+
+start();
