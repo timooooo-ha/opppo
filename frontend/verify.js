@@ -119,6 +119,27 @@ async function loadTicket() {
     content.hidden = false;
 }
 
+async function sendResult(body, toast) {
+    closeButton.disabled = true;
+    returnButton.disabled = true;
+
+    try {
+        await apiRequest("POST", "/tickets/" + ticketId + "/verify", body);
+        sessionStorage.setItem("toast", toast);
+        window.location.href = "ticket.html?id=" + ticketId;
+    } catch (error) {
+        closeButton.disabled = false;
+        updateReason();
+
+        if (error.status === 409) {
+            showToast("Тикет уже изменён другим пользователем","error");
+            loadTicket();
+        } else {
+            handleError(error);
+        }
+    }
+}
+
 returnOpenButton.addEventListener("click", () => showMode(true));
 backButton.addEventListener("click", (event) => {
     if (isReturnMode) {
@@ -131,6 +152,18 @@ cancelButton.addEventListener("click", () => showMode(false));
 reasonInput.addEventListener("input", () => {
     updateReason();
     validateReason();
+});
+
+closeButton.addEventListener("click", () => {
+    sendResult({ is_approved: true}, "Тикет закрыт");
+});
+
+returnForm.addEventListener("submit", (event) => {
+    event.preventDefault();
+
+    if (validateReason()) {
+        sendResult({ is_approved: false, return_reason: reasonInput.value.trim() }, "Тикет возвращён разработчику");
+    }
 });
 
 async function start() {
