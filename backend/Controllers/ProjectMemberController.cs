@@ -111,5 +111,8 @@ public class ProjectMemberController : ControllerBase {
         catch (ProjectAccessDeniedException) {
             return Forbid();
         }
+        catch (AuthUserConflictException) {
+            return Forbid();
+        }
     }
 }

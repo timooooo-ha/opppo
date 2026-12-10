@@ -9,3 +9,4 @@ public class AuthValidationException : Exception {
 }
 
 public class AuthUserNotFoundException : Exception;
+public class AuthUserConflictException : Exception;
